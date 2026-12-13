@@ -164,6 +164,7 @@ details.set select{min-height:36px;font-size:14px}
 <details class="set"><summary>Réglages et aide</summary>
   <p><label for="smooth">Lissage de l’affichage</label> <select id="smooth"><option value="5">Faible (réactif)</option><option value="9">Moyen</option><option value="15" selected>Fort (calme)</option></select></p>
   <p>Notation française : do3 = do du milieu du piano. 100 cents = 1 demi-ton (deux touches voisines du piano).</p>
+  <p><label><input type="checkbox" id="duck"> Couper le micro pendant la note de référence (conseillé sur iPhone : quand le micro est ouvert, iOS baisse fortement le son)</label></p>
   <p>Le micro s’allume tout seul au début d’une série. Utilise Chrome, avec un casque si possible pour que le micro n’entende pas la note de référence.</p>
 </details>
 </div>
@@ -350,12 +351,23 @@ function draw(cv,pts,tmin,tmax,target,fit){
 let ctx,an,buf,on=false,trail=[],hist=[],t0=0,raf;
 const msg=$('msg');
 const getCtx=()=>ctx||(ctx=new (window.AudioContext||window.webkitAudioContext)());
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const MIC={audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}};
+const setSession=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch{}};
+let micSrc=null;
+function micPause(){try{an?.stream?.getTracks().forEach(t=>t.stop());micSrc?.disconnect()}catch{}setSession('playback')}
+async function micResume(){
+  if(!on)return;setSession('play-and-record');
+  try{const s=await navigator.mediaDevices.getUserMedia(MIC);micSrc=getCtx().createMediaStreamSource(s);micSrc.connect(an);an.stream=s;muteUntil=Math.max(muteUntil,performance.now()+250)}
+  catch{msg.textContent='Le micro ne s’est pas rallumé après la note. Clique sur « Commencer la série », ou décoche « Couper le micro pendant la note » dans Réglages.'}
+}
 async function start(){
   try{
-    const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    setSession('play-and-record');
+    const s=await navigator.mediaDevices.getUserMedia(MIC);
     const c=getCtx();await c.resume();
     an=c.createAnalyser();an.fftSize=4096;buf=new Float32Array(an.fftSize);
-    c.createMediaStreamSource(s).connect(an);an.stream=s;
+    micSrc=c.createMediaStreamSource(s);micSrc.connect(an);an.stream=s;
     on=true;t0=performance.now();trail=[];$('mic').textContent='Arrêter';msg.textContent='';loop();
   }catch(e){
     msg.textContent="Le micro n'est pas accessible ici. Ouvre le fichier justesse.html dans Chrome ou Safari sur ton ordinateur, ou utilise l'analyse d'un enregistrement plus bas.";
@@ -421,17 +433,28 @@ function show(m,f){
 }
 
 // sons
-function tone(m,start,dur,type='triangle',vol=.35){
+// sortie commune : compresseur pour pouvoir monter le volume sans saturer
+let outN=null,rich=null;
+function out(){const c=getCtx();if(!outN){const k=c.createDynamicsCompressor();k.threshold.value=-18;k.ratio.value=6;const g=c.createGain();g.gain.value=IOS?2.2:1.3;k.connect(g).connect(c.destination);outN=k}return outN}
+// timbre riche en harmoniques : une note grave reste audible sur un petit haut-parleur (téléphone)
+function richWave(){if(!rich){const h=[0,1,.8,.6,.45,.35,.25,.18,.12,.08],re=new Float32Array(h.length),im=new Float32Array(h);rich=getCtx().createPeriodicWave(re,im)}return rich}
+function tone(m,start,dur,type='rich',vol=.45){
   const c=getCtx(),o=c.createOscillator(),g=c.createGain(),t=c.currentTime+start;
-  o.type=type;o.frequency.value=m2f(m);
+  if(type==='rich')o.setPeriodicWave(richWave());else o.type=type;o.frequency.value=m2f(m);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.04);g.gain.setValueAtTime(vol,t+dur-.15);g.gain.linearRampToValueAtTime(0,t+dur);
-  o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.05);
+  o.connect(g).connect(out());o.start(t);o.stop(t+dur+.05);
 }
 // joue une suite de notes et coupe l'écoute pendant ce temps
+// Sur iPhone, quand le micro est ouvert, iOS baisse fortement le son : on coupe le micro le temps de la note.
 function playSeq(ms,dur){
-  getCtx().resume();ms.forEach((m,i)=>tone(m,i*(dur+.12),dur));
-  const total=ms.length*(dur+.12);
-  muteUntil=performance.now()+total*1000+400;return total;
+  getCtx().resume();
+  const duck=on&&$('duck').checked,lead=duck?.35:0;
+  if(duck)micPause();
+  ms.forEach((m,i)=>tone(m,lead+i*(dur+.12),dur));
+  const total=lead+ms.length*(dur+.12);
+  muteUntil=performance.now()+total*1000+(duck?900:400);
+  if(duck)setTimeout(micResume,total*1000+80);
+  return total+(duck?.5:0);
 }
 const chime=big=>{getCtx().resume();(big?[72,76,79,84]:[76,83]).forEach((m,i)=>tone(m,i*.11,.22,'sine',.18));muteUntil=performance.now()+(big?900:500)};
 $('play').onclick=()=>{
@@ -846,6 +869,8 @@ function drawProg(){
 $('pmod').onchange=drawProg;
 const pro=new ResizeObserver(drawProg);pro.observe($('pchart'));
 merge([]);renderProg();
+try{$('duck').checked=store.get('jv2-duck',IOS)}catch{}
+$('duck').onchange=()=>store.set('jv2-duck',$('duck').checked);
 showView({bilan:'bil',libre:'lib',enregistrement:'rec'}[location.hash.slice(1)]||'par');
 
 // analyse de fichier
