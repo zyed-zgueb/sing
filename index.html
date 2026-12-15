@@ -43,7 +43,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 select{background:#173d3a;color:#e9efe9}
 #msg{margin-top:12px;font-size:15px;color:var(--mid);min-height:1.5em}
 </style>
-<header id="hdr"><div class="wrap"><div class="ghead top"><h1>Justesse vocale</h1><nav class="modes" aria-label="Vues"><button id="mPar" aria-pressed="true">Parcours</button><button id="mBil" aria-pressed="false">Bilan</button><button id="mLib" aria-pressed="false">Mode libre</button><button id="mRec" aria-pressed="false">Enregistrement</button></nav></div></div></header>
+<header id="hdr"><div class="wrap"><div class="ghead top"><h1>Justesse vocale</h1><nav class="modes" aria-label="Vues"><button id="mPar" aria-pressed="true">Parcours</button><button id="mRes" aria-pressed="false">Résonance</button><button id="mBil" aria-pressed="false">Bilan</button><button id="mLib" aria-pressed="false">Mode libre</button><button id="mRec" aria-pressed="false">Enregistrement</button></nav></div></div></header>
 <section id="tool"><div class="wrap">
 <style>
 .game{background:#0a201e;border-radius:14px;padding:16px 18px;margin:14px 0 18px;position:relative;overflow:hidden}
@@ -250,7 +250,7 @@ details.bareme ul{padding-left:20px}
 <ul><li><b>Tenue (50 %)</b> : l’écart moyen une fois la note trouvée. 3 cents ou moins = 100, 15 cents = 85, 25 = 70, 40 = 50, 60 = 30.</li>
 <li><b>Attaque (30 %)</b> : le temps pour trouver la note (0,1 s = 100, 0,5 s = 70, 1 s = 45) et l’écart au tout début (15 cents = 100, 80 = 65, 150 = 40).</li>
 <li><b>Stabilité (20 %)</b> : la part du temps à moins de 25 cents pendant la tenue (97 % = 100, 75 % = 70, 50 % = 40).</li></ul>
-<p><b>Clarté du son</b> (à part, pas dans le score) : elle compare l’énergie des aigus du son (2 à 4,5 kHz, ce qui rend une voix claire et « présente ») à celle du corps du son (80 Hz à 1 kHz). Une voix étouffée a peu d’aigus. Le chiffre dépend du micro, de la distance et de la voyelle (« é » et « i » sont naturellement plus clairs que « o » et « ou ») : compare-le à toi-même, sur la même syllabe et au même endroit.</p>
+<p><b>Clarté du son</b> (à part, pas dans le score) : elle compare l’énergie de ta voix entre 2 000 et 4 000 Hz (la « brillance », ce qui fait qu’une voix porte) à celle entre 80 et 2 000 Hz (le corps du son), en décibels : environ −35 dB et moins pour une voix étouffée, −20 dB pour une voix ordinaire, −10 dB pour une voix bien placée. Le chiffre est corrigé selon la voyelle, puis ramené sur 100 (−30 dB = 25, −20 dB = 50, −12 dB = 70, −6 dB = 85). Le détail et des exemples à écouter sont dans l’onglet Résonance. Depuis le 15/12, le calcul a changé : les clartés d’avant ne sont plus comparées aux nouvelles.</p>
 <p>Repères : 90–100 niveau professionnel · 80–89 chanteur confirmé · 65–79 bon amateur · 50–64 amateur · 30–49 débutant · moins de 30, la note n’est pas encore là.</p>
 </details>
 <h3 class="h3s">Sauvegarde</h3>
@@ -272,6 +272,120 @@ details.bareme ul{padding-left:20px}
 </div></section>
 
 
+
+<style>
+#reso{padding-top:12px}
+#reso h2{font-size:clamp(26px,4.5vw,36px)}
+#reso .sub{color:#9fb7b2;margin:6px 0 14px;font-size:15px}
+.rcard{background:#0a201e;border-radius:14px;padding:16px 18px;margin:0 0 16px}
+.rcard h3{font:800 20px Archivo,sans-serif;margin:0 0 6px}
+.rcard p{margin:0 0 10px;font-size:15px}
+.rrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.rrow label{font-size:14px;color:#9fb7b2;display:flex;align-items:center;gap:6px}
+.rex{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.rex button{background:#173d3a;color:#e9efe9;padding:0 6px;font-size:15px}
+.rex button.cur{background:#e9efe9;color:#0f2a28}
+.rex button[data-st=sombre]{border-bottom:4px solid #8a6a5a}.rex button[data-st=neutre]{border-bottom:4px solid #9fb7b2}
+.rex button[data-st=clair]{border-bottom:4px solid #59d98e}.rex button[data-st=criard]{border-bottom:4px solid #ff6f59}
+@media(max-width:520px){.rex{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rexd{border-left:4px solid #2d5c57;padding:4px 0 4px 12px;font-size:15px;min-height:3em}
+.rexd b.n{font:800 22px Archivo,sans-serif}
+#rgo,#rcalD,#rcalB{background:var(--acc);color:#1a0a06}
+#rcalD{background:#8a6a5a;color:#fff}#rcalB{background:#59d98e;color:#0a201e}
+#rcal{margin-top:10px;font-size:15px}
+#rcal .pbar{height:14px;margin:6px 0}
+#rcalfill{height:100%;width:0;background:#f2c14e}
+#rxt{font:800 clamp(20px,3.5vw,26px) Archivo,sans-serif;margin:4px 0 4px}
+#rstate{font-size:18px;font-weight:600;min-height:2.6em;margin:4px 0 10px}
+#rstate .big2{color:#f2c14e}
+#rpfill{height:100%;width:0;background:#59d98e;transition:width .1s linear}
+#rpbar{position:relative}
+#rpbar .mk{position:absolute;top:0;bottom:0;width:3px;background:#f2c14e;display:none}
+#rdiag{margin-top:14px;display:none}#rdiag.on{display:block}
+#rdiag h3{font:800 24px Archivo,sans-serif;margin:0 0 6px}
+#rdiag table,#rhist table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 12px}
+#rdiag td,#rhist td,#rhist th{padding:6px 8px;border-top:1px solid #1f3a37;text-align:left}
+#rhist th{color:#9fb7b2;font-weight:600;font-size:13px}
+#reso .ok{color:#59d98e}#reso .ko{color:#ff6f59}#reso .meh{color:#f2c14e}
+.rlive{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:end}
+.rlvl{font-weight:600;font-size:17px;min-height:1.5em}
+.rgauge{position:relative;height:18px;border-radius:9px;margin:14px 0 6px;background:linear-gradient(90deg,#5a3a30 0%,#8a6a5a 35%,#9a8a50 35%,#c9a94a 60%,#2f8a5c 60%,#59d98e 85%,#c2503f 85%,#ff6f59 100%)}
+#rneedle{position:absolute;top:-6px;width:8px;height:30px;border-radius:4px;background:#e9efe9;left:0;transform:translateX(-50%);transition:left .15s ease-out;box-shadow:0 0 0 2px #0f2a28;display:none}
+.rscale{display:grid;grid-template-columns:35fr 25fr 25fr 15fr;font-size:13px;color:#9fb7b2}
+.rscale span:nth-child(n+2){border-left:1px solid #2d5c57;padding-left:4px}
+#rspec{width:100%;height:240px;display:block;background:#0a201e;border-radius:12px}
+#rtrail{width:100%;height:150px;display:block;background:#0a201e;border-radius:12px}
+.rleg{font-size:14px;color:#9fb7b2;margin:6px 0 0}
+#rmic{background:var(--acc);color:#1a0a06}
+@media(min-width:921px){#reso .right{position:sticky;top:12px}}
+</style>
+<section class="sec view" id="reso" hidden><div class="wrap">
+<div class="cols">
+<div class="left">
+<h2>Clarté et résonance</h2>
+<p class="sub">Ici on ne regarde pas la justesse, seulement la <b>couleur</b> du son : est-ce qu’il reste au fond de la gorge ou est-ce qu’il sonne devant ? La note n’a pas besoin d’être parfaite.</p>
+
+<div class="rcard">
+<h3>1. Entendre la différence</h3>
+<p>Même note, même voyelle, même volume : seule la place du son change. Ce sont des voix de synthèse, un peu robotiques, mais la différence de couleur est la même que chez un vrai chanteur.</p>
+<div class="rrow"><label for="rnote">Note</label><select id="rnote"></select><label for="rexv">Voyelle</label><select id="rexv"><option value="é">é</option><option value="a">a</option><option value="o">o</option></select></div>
+<div class="rex" id="rex"><button data-st="sombre">Étouffé</button><button data-st="neutre">Normal</button><button data-st="clair">Clair</button><button data-st="criard">Trop brillant</button></div>
+<div class="gbtns" style="margin:0 0 10px"><button class="ghost" id="rcmp">Enchaîner étouffé → clair</button></div>
+<div class="rexd" id="rexd">Clique sur un exemple. Son spectre s’affiche à droite, en gris, pour que tu puisses le comparer au tien.</div>
+</div>
+
+<div class="rcard">
+<h3>2. Ton échelle à toi</h3>
+<p>Le chiffre de clarté dépend aussi de ton micro et de ta pièce. Pour avoir un repère qui ne dépend que de toi, chante deux fois « é » sur une note confortable : une fois <b>étouffé exprès</b> (comme avec une patate chaude dans la bouche), une fois <b>le plus clair possible</b> (comme si tu appelais quelqu’un de l’autre côté de la rue : « héé ! », sans crier). L’écart entre les deux montre combien tu sais déjà faire bouger tes résonateurs.</p>
+<div class="gbtns"><button id="rcalD">Mon son étouffé</button><button id="rcalB">Mon son le plus clair</button></div>
+<div id="rcal"></div>
+</div>
+
+<div class="rcard">
+<h3>3. Exercices</h3>
+<p style="color:#9fb7b2;font-size:14px">Séries courtes : 4 essais de 3 secondes, avec une pause entre chaque. Un diagnostic à la fin te dit si tu refais l’exercice ou si tu passes au suivant.</p>
+<div class="mods" id="rxs"></div>
+<div id="rxt">–</div>
+<p id="rxtip"></p>
+<div class="steps" id="rsteps"></div>
+<div id="rstate">Clique sur « Commencer la série » : tu entends la note, puis c’est à toi.</div>
+<div class="pbar" id="rpbar"><div id="rpfill"></div><div class="mk" id="rmk"></div></div>
+<div class="gbtns"><button id="rgo">Commencer la série</button><button class="ghost" id="rref">Écouter la note</button></div>
+<div id="rdiag"></div>
+</div>
+
+<div class="rcard">
+<h3>Tes séries de résonance</h3>
+<div id="rhist"></div>
+</div>
+
+<details class="bareme"><summary>Comment la clarté est calculée</summary>
+<p>Quand tu chantes une note, ta voix ne produit pas un son pur : elle produit la note de base et une pile d’harmoniques au-dessus (2 fois, 3 fois, 4 fois la fréquence…). Ta gorge, ta bouche et ton nez sont des caisses de résonance qui renforcent certaines zones de cette pile et en étouffent d’autres. C’est comme parler dans un seau ou dans une salle de bain : la voix est la même, la caisse change le son.</p>
+<p>Une voix claire, qui « porte », a beaucoup d’énergie vers <b>3 000 Hz</b>. Les chanteurs lyriques appellent ça le formant du chanteur : c’est lui qui fait qu’on les entend par-dessus un orchestre sans micro. C’est la différence entre le tintement d’un verre en cristal et le bruit sourd d’un gobelet en plastique.</p>
+<p><b>Le calcul</b> : l’outil additionne l’énergie de ta voix entre 2 000 et 4 000 Hz (la zone jaune du spectre, la « brillance ») et la compare à l’énergie entre 80 et 2 000 Hz (la zone verte, le « corps » du son). Le résultat est un écart en décibels, toujours négatif : une voix ordinaire a environ 20 dB de moins dans les aigus que dans le corps, une voix étouffée 35 dB ou plus, une voix bien placée une dizaine seulement.</p>
+<p><b>La correction de voyelle</b> : « a », « o » et « ou » ont naturellement moins d’aigus que « é » et « i ». L’outil ajoute donc des points selon la voyelle (« a » : +6 dB, « o » : +17, « ou » : +22), pour qu’un « o » bien placé et un « é » bien placé aient à peu près le même chiffre. Ces corrections sont des estimations.</p>
+<p><b>L’échelle sur 100</b> : −40 dB et moins = 0 · −30 dB = 25 · −20 dB = 50 · −12 dB = 70 · −6 dB = 85 · 0 dB = 95. Repères : 0–35 étouffé · 35–60 moyen · <b>60–85 clair, c’est l’objectif</b> · au-delà de 85, très brillant (souvent nasillard ou criard).</p>
+<p><b>Les limites</b> : le chiffre dépend du micro (un micro de téléphone ou d’ordinateur coupe parfois les aigus), de la distance et du bruit de la pièce. Garde toujours le même micro et la même distance, et fie-toi surtout à ton échelle perso et à ta progression.</p>
+</details>
+</div>
+
+<div class="right">
+<div class="rlive">
+  <div><div class="lab">Clarté du son</div><div class="big" id="rval">–</div></div>
+  <div><div class="lab" style="text-align:right">Tu chantes</div><div class="tgt" id="rsung">–</div><div class="hz" id="rperso"></div></div>
+</div>
+<div class="rlvl" id="rlvl">Démarre le micro et chante une voyelle tenue.</div>
+<div class="rgauge"><div id="rneedle"></div></div>
+<div class="rscale"><span>étouffé</span><span>moyen</span><span>clair (objectif)</span><span>trop brillant</span></div>
+<div class="rrow"><button id="rmic">Démarrer le micro</button><label for="rliv">Voyelle que tu chantes</label><select id="rliv"><option value="é">é</option><option value="i">i</option><option value="a">a</option><option value="o">o</option><option value="ou">ou</option></select></div>
+<h3 class="h3s">Spectre de ta voix</h3>
+<canvas id="rspec"></canvas>
+<p class="rleg">Chaque pic est une harmonique de ta voix. Zone verte : le corps du son (80 à 2 000 Hz). Zone jaune : la brillance (2 000 à 4 000 Hz). Plus les pics de la zone jaune sont hauts, plus le son est clair. En gris : le dernier exemple écouté.</p>
+<h3 class="h3s">Ta clarté sur les 15 dernières secondes</h3>
+<canvas id="rtrail"></canvas>
+</div>
+</div>
+</div></section>
 
 <div id="tip" role="dialog" hidden></div>
 <!-- Échantillons de piano (tonejs-instrument-piano-mp3, licence MIT), un toutes les 3 notes de do1 à do4, raccourcis à 3,5 s -->
@@ -501,15 +615,15 @@ $('play').onclick=async()=>{await loadPiano();
 
 // ---------- infobulles ----------
 const tipBtn=(k,v)=>`<button class="info" data-tip="${k}"${v!=null?` data-v="${Math.round(v)}"`:''} aria-label="En savoir plus">?</button>`;
-const clarLvl=v=>v<35?['sombre ou étouffé','comme si tu chantais avec une écharpe devant la bouche : le son reste « au fond »']:v<60?['moyen','le son commence à sortir, mais il manque encore de « devant »']:v<80?['clair et bien placé','la voix sort devant, elle porte sans forcer']:['très brillant','très présent ; attention à ne pas devenir nasillard ou criard'];
+const clarLvl=v=>v<35?['sombre ou étouffé','comme si tu chantais avec une écharpe devant la bouche : le son reste « au fond »']:v<60?['moyen','le son commence à sortir, mais il manque encore de « devant »']:v<85?['clair et bien placé','la voix sort devant, elle porte sans forcer']:['très brillant','très présent ; attention à ne pas devenir nasillard ou criard'];
 const TIPS={
  clar:v=>`<h4>Clarté du son</h4>
   <p>Elle mesure si ta voix sort <b>claire et devant</b> ou <b>sourde et au fond</b>. Techniquement : la part d’aigus dans ton son (ce qui fait qu’une voix « porte »), comparée au corps du son.</p>
   ${v!=null?`<p class="you">Ton ${v} : son ${clarLvl(v)[0]}. ${clarLvl(v)[1][0].toUpperCase()+clarLvl(v)[1].slice(1)}.</p>`:''}
-  <ul><li><b>0–35</b> : sombre, étouffé</li><li><b>35–60</b> : moyen</li><li><b>60–80</b> : clair, bien placé (c’est l’objectif)</li><li><b>80–100</b> : très brillant, risque de son nasillard</li></ul>
+  <ul><li><b>0–35</b> : sombre, étouffé</li><li><b>35–60</b> : moyen</li><li><b>60–85</b> : clair, bien placé (c’est l’objectif)</li><li><b>85–100</b> : très brillant, risque de son nasillard</li></ul>
   <p><b>Pour faire monter la clarté :</b></p>
   <ul><li>Léger sourire, pommettes un peu relevées.</li><li>Cherche les vibrations devant : nez, lèvres, pommettes (le « mééé »).</li><li>Langue posée derrière les dents du bas, elle ne recule pas.</li><li>Bouche assez ouverte, mâchoire détendue.</li><li>Ne pousse pas plus fort : un son clair vient de la place, pas du volume.</li></ul>
-  <p><b>Pour comparer :</b> même syllabe, même distance au micro. « é » et « i » sont naturellement plus clairs que « a », « o », « ou » : sur « ma », un 50 vaut un 60 sur « mé ». Vise 60–75, pas 100.</p>`,
+  <p><b>Pour comparer :</b> même micro, même distance. Le chiffre est déjà corrigé selon la voyelle (« a », « o », « ou » ont naturellement moins d’aigus). Vise 60–80, pas 100. Pour travailler ça à part, va dans l’onglet Résonance.</p>`,
  score:v=>`<h4>Score sur 100</h4>
   <p>Il note ta <b>justesse</b> : tenue (50 %), attaque (30 %) et stabilité (20 %). Il ne juge ni le timbre ni la puissance.</p>
   ${v!=null?`<p class="you">Ton ${v} : ${lvlOf(v)[1].toLowerCase()}.</p>`:''}
@@ -550,16 +664,21 @@ function store0(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{ret
 function renderSyl(){$('syls').innerHTML=SYL.map(x=>`<button data-s="${x.k}" class="${x.k===syl?'cur':''}">${x.k}</button>`).join('')}
 $('syls').onclick=e=>{const b=e.target.closest('button');if(!b||G.ph==='sing'||G.ph==='listen')return;syl=b.dataset.s;try{localStorage.setItem('jv2-syl',JSON.stringify(syl))}catch{}renderSyl();renderLevel()};
 // ---------- clarté du son ----------
-// rapport d'énergie entre 2–4,5 kHz (brillance, « présence ») et 80–1000 Hz (corps du son), ramené sur 100
+// énergie des harmoniques entre 2 et 4 kHz (brillance) comparée à celle entre 80 Hz et 2 kHz (corps du son), en dB,
+// corrigée selon la voyelle (« a », « o », « ou » ont naturellement moins d'aigus), puis ramenée sur 100
+const VOFF={'é':0,'i':0,'a':6,'o':17,'ou':22};
+const SYLV={'mé':'é','mi':'i','mé→a':'a','ma':'a','mo':'o','mou':'ou'};
+const CL_PTS=[[-40,0],[-30,25],[-20,50],[-12,70],[-6,85],[0,95],[4,100]];
+const clScore=(db,v)=>pw(db+(VOFF[v]??0),CL_PTS);
 let fbuf=null,clarS=null,clarNow=null;
-function clarity(){
+function bandDb(){
   if(!an)return null;fbuf??=new Float32Array(an.frequencyBinCount);an.getFloatFrequencyData(fbuf);
   const bw=ctx.sampleRate/an.fftSize;let lo=0,hi=0;
-  for(let i=Math.floor(80/bw);i<=Math.ceil(1000/bw);i++)lo+=10**(fbuf[i]/10);
-  for(let i=Math.floor(2000/bw);i<=Math.ceil(4500/bw);i++)hi+=10**(fbuf[i]/10);
-  if(!(lo>0))return null;const db=10*Math.log10(hi/lo+1e-12);
-  return pw(db,[[-40,0],[-32,20],[-25,40],[-19,60],[-13,80],[-7,100]]);
+  for(let i=Math.ceil(80/bw);i<2000/bw;i++)lo+=10**(fbuf[i]/10);
+  for(let i=Math.ceil(2000/bw);i<=4000/bw;i++)hi+=10**(fbuf[i]/10);
+  if(!(lo>0))return null;return 10*Math.log10(hi/lo+1e-12);
 }
+function clarity(){const db=bandDb();return db==null?null:clScore(db,SYLV[syl]||'é')}
 // ---------- parcours ----------
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 // ---- score sur 100 ----
@@ -676,9 +795,9 @@ function showDiag(){
   const anyAtk=allAtk.length?(attT??3):null;
   const score=scoreOf({hold,attT:anyAtk,attD,st25});
   const cv=G.res.filter(r=>r.clar!=null),clar=cv.length?mean(cv.map(r=>r.clar)):null;
-  const rec={syl,clar:clar==null?null:Math.round(clar),score,st25:st25==null?null:Math.round(st25),d:localISO(),mod:G.mod,t:MODS[G.mod].t,stars:got,avg:avgAll==null?null:Math.round(avgAll*10)/10,bias:Math.round(bias),inz:Math.round(inz),hold:hold==null?null:Math.round(hold*10)/10,hInz:Math.round(hInz),attT:attT==null?null:Math.round(attT*100)/100,attD:attD==null?null:Math.round(attD),sing:Math.round(G.res.reduce((x,r)=>x+r.time,0)),
+  const rec={syl,cv:2,clar:clar==null?null:Math.round(clar),score,st25:st25==null?null:Math.round(st25),d:localISO(),mod:G.mod,t:MODS[G.mod].t,stars:got,avg:avgAll==null?null:Math.round(avgAll*10)/10,bias:Math.round(bias),inz:Math.round(inz),hold:hold==null?null:Math.round(hold*10)/10,hInz:Math.round(hInz),attT:attT==null?null:Math.round(attT*100)/100,attD:attD==null?null:Math.round(attD),sing:Math.round(G.res.reduce((x,r)=>x+r.time,0)),
     res:G.res.map(r=>({s:r.s,ok:r.ok,time:Math.round(r.time*10)/10,avg:r.avg==null?null:Math.round(r.avg),bias:Math.round(r.bias),inz:Math.round(r.inz),atkT:r.atkT==null?null:Math.round(r.atkT*100)/100,atkD:r.atkD==null?null:Math.round(r.atkD),hAvg:r.hAvg==null?null:Math.round(r.hAvg),hInz:Math.round(r.hInz),score:r.score}))};
-  const prevSyl=(()=>{for(let i=HIST.length-1;i>=0;i--)if(HIST[i].syl===syl&&HIST[i].clar!=null)return HIST[i];return null})();
+  const prevSyl=(()=>{for(let i=HIST.length-1;i>=0;i--)if(HIST[i].syl===syl&&HIST[i].clar!=null&&HIST[i].cv===2)return HIST[i];return null})();
   const cmp=compare(prevOf(G.mod),rec);recordSeries(rec);
   const clarTxt=clar==null?'':`Clarté du son sur « ${syl} » : <b>${Math.round(clar)} / 100</b>${tipBtn('clar',clar)}`+(prevSyl?` (dernière fois : ${prevSyl.clar}${Math.round(clar)-prevSyl.clar>=3?', <span class="ok">plus clair</span>':Math.round(clar)-prevSyl.clar<=-3?', un peu plus sourd':''})`:'')+'. '+(clar<35?'Le son est encore sombre ou étouffé : pense « sourire intérieur », son vers l’avant, comme le « mééé ».':clar<60?'Le son s’éclaircit, continue à le garder vers l’avant.':'Le son est clair et bien placé devant.');
   const sylAdv=sylAdvice(rec);
@@ -746,23 +865,26 @@ $('mods').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)retur
 function stopSeries(){G.ph='idle';$('win').classList.remove('on');renderLevel();$('gstate').textContent='Série arrêtée. Clique sur « Commencer la série » pour reprendre.'}
 $('gstart').onclick=()=>{G.ph==='idle'||G.ph==='diag'?startSeries():stopSeries()};
 $('gagain').onclick=()=>{if(G.ph!=='sing')return;const m=MODS[G.mod];playSeq(m.n.slice(G.st),m.n.length>1?0.9:1.6);G.t0+=2000};
-const VIEWS={par:'mPar',bil:'mBil',lib:'mLib',rec:'mRec'};
+const VIEWS={par:'mPar',res:'mRes',bil:'mBil',lib:'mLib',rec:'mRec'};
 let curView='par';
 function setMode(p){showView(p?'par':'lib')}
 function showView(v){
   if(curView==='par'&&v!=='par'&&G.ph!=='idle'&&G.ph!=='diag')stopSeries();
+  if(curView==='res'&&v!=='res'){if(R.ph!=='idle'&&R.ph!=='diag')rStop();R.cap=null}
   curView=v;
   for(const [k,id] of Object.entries(VIEWS))$(id).setAttribute('aria-pressed',k===v);
-  $('tool').hidden=!(v==='par'||v==='lib');$('prog').hidden=v!=='bil';$('rec').hidden=v!=='rec';
+  $('tool').hidden=!(v==='par'||v==='lib');$('prog').hidden=v!=='bil';$('rec').hidden=v!=='rec';$('reso').hidden=v!=='res';
   $('game').style.display=v==='par'?'':'none';$('free').style.display=v==='lib'?'flex':'none';
   if(v==='par'){if(!unlocked(G.mod))G.mod=0;renderLevel()}
   if(v==='lib'){G.ph='idle';setZone()}
   if(v==='bil')renderProg();
-  try{history.replaceState(null,'','#'+{par:'parcours',bil:'bilan',lib:'libre',rec:'enregistrement'}[v])}catch{}
+  if(v==='res')renderReso();
+  try{history.replaceState(null,'','#'+{par:'parcours',res:'resonance',bil:'bilan',lib:'libre',rec:'enregistrement'}[v])}catch{}
 }
 for(const [k,id] of Object.entries(VIEWS))$(id).onclick=()=>showView(k);
 // ---------- historique ----------
 let HIST=store.get('jv2-hist',[]);
+let RESO=store.get('jv2-reso',[]),CAL=store.get('jv2-calib',null);
 const FNAME='historique-chant.json';
 let dir=null;
 const idb=(op,k,v)=>new Promise(res=>{try{const r=indexedDB.open('justesse',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');
@@ -775,11 +897,11 @@ async function writeFile(){
   if(!dir)return false;
   try{if(await dir.queryPermission({mode:'readwrite'})!=='granted')return false;
     const fh=await dir.getFileHandle(FNAME,{create:true}),w=await fh.createWritable();
-    await w.write(JSON.stringify({app:'justesse-vocale',version:1,series:HIST},null,1));await w.close();return true}catch{return false}
+    await w.write(JSON.stringify({app:'justesse-vocale',version:1,series:HIST,reso:RESO,calib:CAL},null,1));await w.close();return true}catch{return false}
 }
 async function syncFile(){
   try{const fh=await dir.getFileHandle(FNAME,{create:true}),f=await fh.getFile(),t=await f.text();
-    if(t.trim()){const j=JSON.parse(t);merge(j.series||[])}}catch{}
+    if(t.trim()){const j=JSON.parse(t);merge(j.series||[]);mergeReso(j)}}catch{}
   store.set('jv2-hist',HIST);const ok=await writeFile();saveStatus(ok);renderProg();
 }
 function saveStatus(ok){
@@ -796,16 +918,16 @@ $('psave').onclick=async()=>{
   }catch{}
 };
 $('pexp').onclick=()=>{
-  const b=new Blob([JSON.stringify({app:'justesse-vocale',version:1,series:HIST},null,1)],{type:'application/json'}),a=document.createElement('a');
+  const b=new Blob([JSON.stringify({app:'justesse-vocale',version:1,series:HIST,reso:RESO,calib:CAL},null,1)],{type:'application/json'}),a=document.createElement('a');
   a.href=URL.createObjectURL(b);a.download=FNAME;document.body.appendChild(a);a.click();a.remove();
 };
-$('pimp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());merge(j.series||j||[]);store.set('jv2-hist',HIST);await writeFile();renderProg();renderMods()}catch{$('save').textContent='Ce fichier n’est pas un historique valide.'}};
+$('pimp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());merge(j.series||j||[]);mergeReso(j);store.set('jv2-hist',HIST);await writeFile();renderProg();renderMods()}catch{$('save').textContent='Ce fichier n’est pas un historique valide.'}};
 (async()=>{dir=await idb('get','dir');let ok=false;if(dir){try{ok=await dir.queryPermission({mode:'readwrite'})==='granted'}catch{}if(ok)await syncFile()}saveStatus(ok);})();
 
 function recordSeries(rec){HIST.push(rec);store.set('jv2-hist',HIST);writeFile().then(ok=>saveStatus(ok));renderProg()}
 function sylStats(){
   return SYL.map(x=>{const r=HIST.filter(h=>(h.syl||'mé')===x.k);const last=r.slice(-5);
-    return {k:x.k,n:r.length,score:mean(last.map(recScore).filter(v=>v!=null)),clar:mean(last.map(h=>h.clar).filter(v=>v!=null))}});
+    return {k:x.k,n:r.length,score:mean(last.map(recScore).filter(v=>v!=null)),clar:mean(last.filter(h=>h.cv===2).map(h=>h.clar).filter(v=>v!=null))}});
 }
 function sylAdvice(rec){
   const st=sylStats(),i=SYL.findIndex(x=>x.k===(rec?.syl||syl)),cur=st[i],nx=SYL[i+1];
@@ -909,7 +1031,274 @@ const pro=new ResizeObserver(drawProg);pro.observe($('pchart'));
 merge([]);renderProg();
 try{$('duck').checked=store.get('jv2-duck',IOS)}catch{}
 $('duck').onchange=()=>store.set('jv2-duck',$('duck').checked);
-showView({bilan:'bil',libre:'lib',enregistrement:'rec'}[location.hash.slice(1)]||'par');
+// ================= Résonance et clarté =================
+// Voix de synthèse pour les exemples : harmoniques d'une source glottale filtrées par 5 formants (voyelle).
+const VF={'é':[400,1900,2500,3300,3800],'i':[280,2250,2900,3500,3900],'a':[700,1200,2500,3300,3800],'o':[450,850,2500,3300,3800],'ou':[310,750,2300,3200,3800]};
+const VBW=[60,90,120,180,250];
+const fres=(f,F,B)=>(F*F+B*B/4)/Math.sqrt((F*F-f*f+B*B/4)**2+(f*B)**2);
+const EXN={sombre:'Étouffé',neutre:'Normal',clair:'Clair',criard:'Trop brillant'};
+const EXD={
+ sombre:'Le son reste au fond : langue tirée en arrière, larynx enfoncé, comme avec une patate chaude dans la bouche ou en imitant la grosse voix d’un ours. Presque pas de pics dans la zone jaune.',
+ neutre:'Une voix de tous les jours, sans effort particulier pour placer le son. Il y a des pics dans la zone jaune, mais bien plus bas que ceux de la zone verte.',
+ clair:'Le son « sonne » devant : ça vibre dans le nez, les pommettes, les lèvres. Bouche légèrement souriante, langue posée contre les dents du bas. Regarde la bosse vers 3 000 Hz : c’est elle qui fait porter la voix.',
+ criard:'Trop d’aigus : nasillard ou métallique, comme une imitation de canard. Utile en exercice pour trouver où ça vibre, mais il faut ensuite adoucir vers le « clair ».'};
+function exAmps(f0,v,st){
+  let F=[...VF[v]],B=[...VBW];
+  const tilt={sombre:-9,neutre:-6,clair:-4,criard:-1}[st];
+  if(st==='sombre'){F=F.map((x,i)=>x*[.92,.82,.9,.95,1][i]);B=B.map(b=>b*1.8)}
+  if(st==='clair'){F.splice(2,3,Math.max(F[2],2650),3000,3350);B=B.map(b=>b*.8)}
+  if(st==='criard'){F[0]*=1.1;F[1]*=1.06;F.splice(2,3,Math.max(F[2],2700),3100,3600);B=B.map((b,i)=>b*(i<2?.7:.5))}
+  const N=Math.floor(7000/f0),a=new Float32Array(N+1);let e=0;
+  for(let n=1;n<=N;n++){let x=n**(tilt/6.02);for(let k=0;k<5;k++)x*=fres(n*f0,F[k],B[k]);a[n]=x;e+=x*x}
+  const s=1/Math.sqrt(e);for(let n=1;n<=N;n++)a[n]*=s;return a;
+}
+// même calcul que pour la voix, appliqué à l'exemple (moyenné sur un léger vibrato)
+function exScore(f0,v,st){let r=0;for(let k=-4;k<=4;k++){const g=f0*(1+k*.0075),a=exAmps(g,v,st);let lo=0,hi=0;for(let n=1;n<a.length;n++){const f=n*g,p=a[n]*a[n];if(f>=80&&f<2000)lo+=p;else if(f>=2000&&f<=4000)hi+=p}r+=hi/lo}
+  const db=10*Math.log10(r/9);return {db,sc:clScore(db,v)}}
+
+const R={note:store.get('jv2-rnote',50),exv:'é',liv:'é',ghost:null,s:null,trail:[],cap:null,x:store.get('jv2-rx',0),ph:'idle',lastNote:null};
+const curVow=()=>R.ph!=='idle'&&R.ph!=='diag'?RX[R.x].v:R.liv;
+
+// ---------- lecture d'un exemple ----------
+function playEx(st,delay=0){
+  const c=getCtx();c.resume();
+  const f0=m2f(R.note),a=exAmps(f0,R.exv,st),dur=2.4,t=c.currentTime+.05+delay;
+  const w=c.createPeriodicWave(new Float32Array(a.length),a,{disableNormalization:true});
+  const o=c.createOscillator(),g=c.createGain(),lfo=c.createOscillator(),lg=c.createGain();
+  o.setPeriodicWave(w);o.frequency.value=f0;
+  lfo.frequency.value=5.3;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f0*.011,t+.6);lfo.connect(lg).connect(o.frequency);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.28,t+.12);g.gain.setValueAtTime(.28,t+dur-.3);g.gain.linearRampToValueAtTime(0,t+dur);
+  o.connect(g).connect(out());o.start(t);lfo.start(t);o.stop(t+dur+.05);lfo.stop(t+dur+.05);
+  // on n'écoute pas le micro pendant l'exemple (sinon on mesurerait le haut-parleur)
+  muteUntil=Math.max(muteUntil,performance.now()+(delay+dur)*1000+350);
+  setTimeout(()=>showEx(st,f0,a),delay*1000);
+  return delay+dur;
+}
+function showEx(st,f0,a){
+  R.ghost={f0,a,st};
+  for(const b of $('rex').querySelectorAll('button'))b.classList.toggle('cur',b.dataset.st===st);
+  const {db,sc}=exScore(f0,R.exv,st);
+  $('rexd').innerHTML=`<b>${EXN[st]}</b> sur « ${R.exv} », ${name(R.note)} : clarté <b class="n">${Math.round(sc)}</b> <span style="color:#9fb7b2">(${db.toFixed(0)} dB)</span><br>${EXD[st]}`;
+  if(!on)drawSpec(null);
+}
+$('rex').onclick=e=>{const b=e.target.closest('button');if(b)playEx(b.dataset.st)};
+$('rcmp').onclick=()=>{playEx('sombre');playEx('clair',2.9)};
+$('rnote').innerHTML=Array.from({length:25},(_,i)=>36+i).map(m=>`<option value="${m}">${name(m)}</option>`).join('');
+$('rnote').value=R.note;
+$('rnote').onchange=()=>{R.note=+$('rnote').value;store.set('jv2-rnote',R.note)};
+$('rexv').onchange=()=>{R.exv=$('rexv').value};
+$('rliv').onchange=()=>{R.liv=$('rliv').value;R.s=null};
+$('rmic').onclick=async()=>{if(on)stop();else await start();rmicTxt();if(on)resoRun()};
+const rmicTxt=()=>{$('rmic').textContent=on?'Arrêter le micro':'Démarrer le micro'};
+
+// ---------- échelle perso ----------
+const persoOf=(db,v)=>CAL&&CAL.bright-CAL.dark>=2?Math.max(0,Math.min(120,Math.round(100*(db+(VOFF[v]??0)-CAL.dark)/(CAL.bright-CAL.dark)))):null;
+function renderCal(msg){
+  let h='';
+  if(R.cap&&R.cap.cal)h+=`<p><b>${R.cap.cal==='dark'?'Étouffé exprès':'Le plus clair possible'}</b> : chante « ééé » sur une note confortable… <span id="rcapt"></span></p><div class="pbar"><div id="rcalfill"></div></div>`;
+  else if(msg)h+=`<p>${msg}</p>`;
+  if(CAL){
+    const gap=CAL.bright-CAL.dark;
+    h+=`<p>Ton son étouffé : <b>${CAL.dark.toFixed(0)} dB</b> (clarté ${Math.round(clScore(CAL.dark,'é'))}) · ton son le plus clair : <b>${CAL.bright.toFixed(0)} dB</b> (clarté ${Math.round(clScore(CAL.bright,'é'))}).<br>Écart : <b>${gap.toFixed(0)} dB</b>. `+
+     (gap<0?'<span class="ko">Bizarre : ton son « clair » est mesuré plus sombre que ton son étouffé.</span> Refais les deux mesures, en exagérant bien chaque son.':gap<4?'<span class="ko">Les deux sons sont presque pareils pour le micro : tes résonateurs bougent encore très peu.</span> C’est le premier point à travailler, avec l’exercice « Le canard » et « Sombre / clair ».':
+      gap<10?'<span class="meh">Tu commences à faire bouger le son.</span> Exagère encore plus les deux extrêmes : plus l’écart grandit, plus tu contrôles ta couleur.':
+      gap<18?'<span class="ok">Tu sais déjà bien faire bouger ton son.</span> Le travail, c’est maintenant d’aller chercher le côté clair sans y penser.':
+      '<span class="ok">Très grand écart : tu contrôles bien tes résonateurs.</span> Il reste à garder le côté clair sur toutes les voyelles.')+
+     `</p><p style="color:#9fb7b2;font-size:14px">À droite, sous la note, s’affiche ta position sur ton échelle : 0 = ton son étouffé, 100 = ton son le plus clair. Refais la mesure de temps en temps : si ton « plus clair » monte, c’est que tu progresses.</p>`;
+  }
+  $('rcal').innerHTML=h;
+}
+async function capture(kind,sec,done){
+  if(!on){await start();rmicTxt();resoRun()}if(!on)return;
+  R.cap={...kind,need:sec,got:0,vals:[],done,t:performance.now()};
+}
+$('rcalD').onclick=()=>{if(R.ph!=='idle'&&R.ph!=='diag')return;capture({cal:'dark'},3,v=>{CAL={...(CAL||{}),dark:v,d:localISO()};if(CAL.bright==null)CAL.bright=v;saveCal();renderCal(CAL.bright===v?'Maintenant, ton son le plus clair.':'')});renderCal()};
+$('rcalB').onclick=()=>{if(R.ph!=='idle'&&R.ph!=='diag')return;capture({cal:'bright'},3,v=>{CAL={...(CAL||{}),bright:v,d:localISO()};if(CAL.dark==null)CAL.dark=v;saveCal();renderCal(CAL.dark===v?'Maintenant, ton son étouffé.':'')});renderCal()};
+function saveCal(){store.set('jv2-calib',CAL);writeFile().then(ok=>saveStatus(ok))}
+
+// ---------- exercices ----------
+// mes : à partir de combien de secondes de son on mesure (pour les exercices avec un changement de son)
+const RX=[
+ {k:'canard',t:'Le canard',v:'é',lab:'nyé',goal:'best',min:70,mes:.5,
+  tip:'Chante « nyééé » en imitant un canard, ou un enfant qui râle : nasillard, très en avant, exagéré exprès. Ça ne doit pas être joli ! Le but est de sentir où ça vibre (nez, pommettes) et de voir que tu sais produire un son très clair. Réussi si un des 4 essais dépasse 70.'},
+ {k:'nng',t:'Du « nnn » au « é »',v:'é',lab:'nnn → é',goal:'n3',min:55,mes:1.5,
+  tip:'Fredonne « nnnn » 1,5 seconde (bouche entrouverte, langue collée au palais) : ça doit chatouiller derrière le nez. Au repère jaune, ouvre en « é » sans que la vibration recule. On mesure seulement le « é ». Réussi si 3 essais sur 4 dépassent 55.'},
+ {k:'me',t:'Mééé clair',v:'é',lab:'mé',goal:'n3',min:60,mes:.5,
+  tip:'Le « mééé » du mouton, un peu moins nasillard que le canard : léger sourire, pommettes relevées, vibration devant. Réussi si 3 essais sur 4 dépassent 60.'},
+ {k:'contraste',t:'Sombre / clair',v:'é',lab:'é',goal:'gap',min:10,mes:.5,seq:['s','c','s','c'],
+  tip:'Alterne exprès : un « é » étouffé (patate chaude dans la bouche), puis un « é » clair (« héé ! » pour appeler quelqu’un). Tu apprends à sentir la différence de l’intérieur. Réussi si l’écart entre tes « clairs » et tes « sombres » dépasse 10 dB.'},
+ {k:'ma',t:'Garder la clarté : mé → ma',v:'a',lab:'mé → ma',goal:'n3',min:55,mes:1.5,
+  tip:'Commence en « mé » bien clair, puis au repère jaune ouvre en « a » en gardant la vibration devant, comme si le « a » restait dans le « é ». On mesure le « a ». Réussi si 3 essais sur 4 dépassent 55.'},
+ {k:'mo',t:'Garder la clarté : mé → mo',v:'o',lab:'mé → mo',goal:'n3',min:50,mes:1.5,
+  tip:'Même chose vers « o » : la gorge a tendance à reculer et le son à s’assombrir. Arrondis les lèvres, mais garde le sourire à l’intérieur et la vibration dans le nez. Réussi si 3 essais sur 4 dépassent 50.'}
+];
+const HOLD=3,NH=4;
+const rxOk=k=>RESO.filter(r=>r.k===k&&r.ok).length;
+function renderRx(){
+  $('rxs').innerHTML=RX.map((x,i)=>`<button data-i="${i}" class="${i===R.x?'cur':''}">${i+1}. ${x.t}${rxOk(x.k)?`<small>${'✓'.repeat(Math.min(2,rxOk(x.k)))}</small>`:''}</button>`).join('');
+  const x=RX[R.x];$('rxt').textContent=x.t;$('rxtip').textContent=x.tip;
+  $('rmk').style.display=x.mes>1?'block':'none';$('rmk').style.left=(x.mes/HOLD*100)+'%';
+  renderSteps();
+}
+function renderSteps(){
+  const x=RX[R.x],res=R.res||[];
+  $('rsteps').innerHTML=Array.from({length:NH},(_,i)=>{const r=res[i],lab=x.seq?(x.seq[i]==='s'?'sombre':'clair'):'essai '+(i+1);
+    return `<span class="${i===R.h&&R.ph==='sing'?'now':r&&r.sc!=null&&(x.seq?true:r.sc>=x.min)?'ok':''}">${r&&r.sc!=null?Math.round(r.sc):lab}</span>`}).join('');
+}
+$('rxs').onclick=e=>{const b=e.target.closest('button');if(!b||(R.ph!=='idle'&&R.ph!=='diag'))return;R.x=+b.dataset.i;store.set('jv2-rx',R.x);R.ph='idle';R.res=[];$('rdiag').classList.remove('on');$('rpfill').style.width='0';$('rstate').textContent='Clique sur « Commencer la série ».';renderRx()};
+$('rref').onclick=async()=>{await loadPiano();playSeq([R.note],1.4)};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let rRun=0;
+async function rSeries(){
+  if(!on){await start();rmicTxt();resoRun()}if(!on)return;
+  const id=++rRun,x=RX[R.x];R.res=[];R.h=0;$('rdiag').classList.remove('on');$('rgo').textContent='Arrêter';
+  R.ph='listen';$('rstate').textContent='Écoute la note…';await loadPiano();const d=playSeq([R.note],1.4);await wait(d*1000+300);
+  for(let h=0;h<NH;h++){
+    if(id!==rRun)return;
+    R.h=h;R.ph='prep';renderSteps();$('rpfill').style.width='0';
+    const what=x.seq?(x.seq[h]==='s'?'<span class="big2">étouffé</span> (patate chaude)':'<span class="big2">clair</span> (« héé ! »)'):`« ${x.lab} »`;
+    $('rstate').innerHTML=`Essai ${h+1} sur ${NH} : prépare-toi… ${what}`;await wait(1300);if(id!==rRun)return;
+    $('rstate').innerHTML=`Chante ${what}`;
+    R.ph='sing';R.cur={got:0,vals:[],dbs:[],t0:performance.now(),cue:false,what};renderSteps();
+    while(R.ph==='sing'&&id===rRun){
+      await wait(50);
+      if(R.cur.got>=HOLD)break;
+      if(performance.now()-R.cur.t0>15000)break;
+    }
+    if(id!==rRun)return;
+    const c=R.cur,ok=c.vals.length>=5;
+    const r={sc:ok?mean(c.vals):null,db:ok?mean(c.dbs):null,kind:x.seq?x.seq[h]:null};R.res.push(r);
+    R.ph='rest';renderSteps();
+    $('rstate').innerHTML=r.sc==null?'Je n’ai pas assez entendu ta voix sur cet essai. Rapproche-toi du micro.':`Essai ${h+1} : clarté <b>${Math.round(r.sc)}</b>. ${h<NH-1?'Respire…':''}`;
+    await wait(h<NH-1?1800:600);
+  }
+  if(id!==rRun)return;
+  rDiag();
+}
+function rStop(){rRun++;R.ph='idle';R.cur=null;$('rgo').textContent='Commencer la série';$('rpfill').style.width='0';$('rstate').textContent='Série arrêtée.';renderSteps()}
+$('rgo').onclick=()=>{if(R.ph==='idle'||R.ph==='diag')rSeries();else rStop()};
+function rDiag(){
+  const x=RX[R.x],res=R.res,val=res.filter(r=>r.sc!=null);
+  R.ph='diag';$('rgo').textContent='Recommencer la série';
+  const avg=val.length?mean(val.map(r=>r.sc)):null;
+  let ok=false,head='',gap=null;
+  if(x.goal==='best'){const b=val.length?Math.max(...val.map(r=>r.sc)):0;ok=b>=x.min;head=`Meilleur essai : <b>${Math.round(b)}</b> (objectif ${x.min}).`}
+  else if(x.goal==='n3'){const n=val.filter(r=>r.sc>=x.min).length;ok=n>=3;head=`${n} essai${n>1?'s':''} sur ${NH} au-dessus de ${x.min}.`}
+  else{const s=val.filter(r=>r.kind==='s'),c=val.filter(r=>r.kind==='c');
+    if(s.length&&c.length){gap=mean(c.map(r=>r.db))-mean(s.map(r=>r.db));ok=gap>=x.min;head=`Écart entre tes « clairs » et tes « sombres » : <b>${gap.toFixed(0)} dB</b> (objectif ${x.min} dB).`}
+    else head='Il manque des essais pour mesurer l’écart.'}
+  const prev=(()=>{for(let i=RESO.length-1;i>=0;i--)if(RESO[i].k===x.k)return RESO[i];return null})();
+  const rec={d:localISO(),k:x.k,t:x.t,v:x.v,note:R.note,sc:res.map(r=>r.sc==null?null:Math.round(r.sc)),db:res.map(r=>r.db==null?null:Math.round(r.db*10)/10),avg:avg==null?null:Math.round(avg),gap:gap==null?null:Math.round(gap*10)/10,ok};
+  if(val.length){RESO.push(rec);store.set('jv2-reso',RESO);writeFile().then(o=>saveStatus(o))}
+  const nOk=rxOk(x.k),nx=RX[R.x+1];
+  let cmp='';
+  if(prev&&rec.avg!=null&&prev.avg!=null&&x.goal!=='gap'){const dd=rec.avg-prev.avg;cmp=`Moyenne ${rec.avg} (dernière fois ${prev.avg}${dd>=3?', <span class="ok">en progrès</span>':dd<=-3?', un peu moins bien':', pareil'}).`}
+  else if(prev&&gap!=null&&prev.gap!=null){const dd=gap-prev.gap;cmp=`Dernière fois : ${prev.gap.toFixed(0)} dB${dd>=2?', <span class="ok">ton écart grandit</span>':''}.`}
+  else if(rec.avg!=null)cmp=`Moyenne : ${rec.avg}.`;
+  let verdict;
+  if(!val.length)verdict='Le micro n’a presque pas entendu ta voix. Vérifie le micro, rapproche-toi, et chante un peu plus fort.';
+  else if(ok&&nOk>=2)verdict=nx?`C’est acquis (${nOk} séries réussies). Passe à l’exercice suivant : « ${nx.t} ». Reviens de temps en temps sur celui-ci en échauffement.`:'C’est acquis, et c’était le dernier exercice. Continue à faire « mé → ma » et « mé → mo » en échauffement, puis essaie de garder cette clarté dans tes chansons.';
+  else if(ok)verdict='Réussi ! Refais une série pour confirmer : à la deuxième série réussie, tu passes à l’exercice suivant.';
+  else verdict=advice(x,avg,gap);
+  $('rdiag').innerHTML=`<h3 class="${ok?'ok':''}">${ok?'Réussi':val.length?'Pas encore':'Pas de mesure'}</h3>
+   <p>${head} ${cmp}</p>
+   <table>${res.map((r,i)=>`<tr><td>${x.seq?(r.kind==='s'?'Sombre':'Clair'):'Essai '+(i+1)}</td><td><b>${r.sc==null?'–':Math.round(r.sc)}</b></td><td style="color:#9fb7b2">${r.db==null?'':r.db.toFixed(0)+' dB'}</td><td>${r.sc==null?'':clarLvl(r.sc)[0]}</td></tr>`).join('')}</table>
+   <p><b>${verdict}</b></p>`;
+  $('rdiag').classList.add('on');$('rstate').textContent='Série terminée.';$('rpfill').style.width='0';
+  renderRx();renderRHist();
+}
+function advice(x,avg,gap){
+  if(x.goal==='gap')return gap!=null&&gap<4?'Pour le micro, tes deux sons se ressemblent encore beaucoup. Exagère vraiment : pour le sombre, imite la grosse voix d’un ours ; pour le clair, imite un canard. Refais l’exercice.':'Ça bouge, mais pas encore assez. Exagère encore les deux extrêmes et refais la série.';
+  if(avg==null)return 'Refais la série.';
+  if(x.k==='canard')return 'Le son ne monte pas encore assez dans les aigus. Exagère : nez plissé, son très nasillard, comme pour te moquer de quelqu’un. Pas besoin de chanter fort. Refais la série.';
+  if(avg<x.min-20)return `Le son reste encore au fond. Reviens une ou deux séries sur « Le canard » pour retrouver la sensation devant, puis reviens ici.`;
+  if(x.v==='a'||x.v==='o')return `Tu perds de la clarté en ouvrant. Ouvre moins la bouche au début, garde le sourire à l’intérieur, et sens que la vibration reste dans le nez au moment du changement. Refais la série.`;
+  return 'Tu n’en es pas loin. Garde le sourire intérieur et la vibration devant jusqu’au bout de chaque essai. Refais la série.';
+}
+function renderRHist(){
+  if(!RESO.length){$('rhist').innerHTML='<p style="color:#9fb7b2">Pas encore de série. Elles sont enregistrées avec ton historique (et dans ton fichier de sauvegarde si tu l’as activé dans le Bilan).</p>';return}
+  const last=RESO.slice(-8).reverse();
+  const me=RESO.filter(r=>r.k==='me'&&r.avg!=null);
+  $('rhist').innerHTML=(me.length>=2?`<p>Sur « Mééé clair » : ${me[0].avg} à ta première série, ${me.at(-1).avg} à la dernière.</p>`:'')+
+   `<table><tr><th>Date</th><th>Exercice</th><th>Résultat</th><th></th></tr>${last.map(r=>`<tr><td>${frDate(r.d)}</td><td>${r.t}</td><td>${r.gap!=null?r.gap.toFixed(0)+' dB d’écart':r.avg??'–'}</td><td class="${r.ok?'ok':''}">${r.ok?'réussi':''}</td></tr>`).join('')}</table>`;
+}
+function mergeReso(j){
+  if(!j||typeof j!=='object')return;
+  if(Array.isArray(j.reso)){const k=new Set(RESO.map(r=>r.d+'|'+r.k));for(const r of j.reso)if(r&&r.d&&r.k&&!k.has(r.d+'|'+r.k)){RESO.push(r);k.add(r.d+'|'+r.k)}RESO.sort((a,b)=>a.d<b.d?-1:1);store.set('jv2-reso',RESO)}
+  if(j.calib&&j.calib.dark!=null&&(!CAL||(j.calib.d||'')>(CAL.d||''))){CAL=j.calib;store.set('jv2-calib',CAL)}
+}
+
+// ---------- boucle d'analyse ----------
+let rraf=0,rbuf=null;
+function resoRun(){if(!rraf)rraf=requestAnimationFrame(resoLoop)}
+function resoLoop(){
+  rraf=0;if(curView!=='res')return;
+  const now=performance.now();let v=null,db=null,f=-1;
+  if(on&&an&&now>=muteUntil){
+    rbuf??=new Float32Array(an.fftSize);an.getFloatTimeDomainData(rbuf);
+    f=detect(rbuf,ctx.sampleRate);
+    if(f>0&&f<1000){db=bandDb();if(db!=null)v=clScore(db,curVow())}
+  }
+  const dt=R.lastT?Math.min(.1,(now-R.lastT)/1000):0;R.lastT=now;
+  if(v!=null){R.s=R.s==null?v:R.s+.12*(v-R.s);R.lastV=now;R.lastDb=db;R.lastNote=f2m(f)}
+  else if(now-(R.lastV||0)>600)R.s=null;
+  // capture pour l'échelle perso
+  if(R.cap){const c=R.cap;if(v!=null){c.got+=dt;if(c.got>.4)c.vals.push(db)}
+    const el=$('rcalfill');if(el)el.style.width=Math.min(100,c.got/c.need*100)+'%';
+    if(c.got>=c.need||now-c.t>12000){R.cap=null;const ok=c.vals.length>8;if(ok){const s=[...c.vals].sort((a,b)=>a-b);c.done(s[s.length>>1])}else renderCal('Je n’ai pas assez entendu ta voix. Rapproche-toi du micro et recommence.')}}
+  // essai d'une série
+  if(R.ph==='sing'&&R.cur){const c=R.cur,x=RX[R.x];
+    if(v!=null){c.got+=dt;if(c.got>=x.mes){c.vals.push(v);c.dbs.push(db)}}
+    $('rpfill').style.width=Math.min(100,c.got/HOLD*100)+'%';
+    if(x.mes>1&&!c.cue&&c.got>=x.mes){c.cue=true;$('rstate').innerHTML=`<span class="big2">${x.k==='nng'?'Ouvre en « é » !':x.k==='ma'?'Ouvre en « a » !':'Passe en « o » !'}</span>`}}
+  // affichage
+  const s=R.s;
+  $('rval').textContent=s==null?'–':Math.round(s);
+  $('rval').style.color=s==null?'#e9efe9':s<35?'#c9a08a':s<60?'#f2c14e':s<85?'#59d98e':'#ff6f59';
+  $('rneedle').style.display=s==null?'none':'block';if(s!=null)$('rneedle').style.left=Math.min(100,s)+'%';
+  $('rlvl').textContent=!on?'Démarre le micro et chante une voyelle tenue.':s==null?(now<muteUntil?'J’écoute l’exemple…':`Chante un « ${curVow()} » tenu.`):`Son ${clarLvl(s)[0]}${R.lastDb!=null?` · ${R.lastDb.toFixed(0)} dB`:''}`;
+  $('rsung').textContent=s==null?'–':name(R.lastNote);
+  const p=s!=null&&R.lastDb!=null?persoOf(R.lastDb,curVow()):null;
+  $('rperso').textContent=p==null?(CAL?'':'échelle perso : pas encore mesurée'):`échelle perso : ${p} / 100`;
+  R.trail.push({t:now/1000,v:s});while(R.trail.length&&R.trail[0].t<now/1000-15)R.trail.shift();
+  drawSpec(f>0?fbuf:null);drawRTrail(now/1000);
+  rraf=requestAnimationFrame(resoLoop);
+}
+function fit(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,W=Math.max(1,Math.round(r.width*d)),H=Math.max(1,Math.round(r.height*d));if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);return [g,r.width,r.height]}
+let specTop=-30;
+function drawSpec(fb){
+  const [g,W,H]=fit($('rspec')),FM=5000,pl=8,pb=20,pt=8,w=W-pl*2,h=H-pb-pt,X=f=>pl+f/FM*w,RANGE=60;
+  g.clearRect(0,0,W,H);
+  g.fillStyle='#1f5a4a55';g.fillRect(X(80),pt,X(2000)-X(80),h);
+  g.fillStyle='#f2c14e30';g.fillRect(X(2000),pt,X(4000)-X(2000),h);
+  g.fillStyle='#9fb7b2';g.font='12px Inter,sans-serif';g.textAlign='center';
+  for(let k=0;k<=5;k++){g.fillText(k?k+' kHz':'0',Math.min(W-18,Math.max(10,X(k*1000))),H-5)}
+  g.fillStyle='#59d98e';g.fillText('corps',X(1040),pt+14);g.fillStyle='#f2c14e';g.fillText('brillance',X(3000),pt+14);
+  // exemple en gris (harmoniques)
+  if(R.ghost){const {f0,a}=R.ghost;let mx=0;for(let n=1;n<a.length;n++)mx=Math.max(mx,a[n]);
+    g.strokeStyle='#9fb7b2aa';g.lineWidth=3;g.beginPath();
+    for(let n=1;n<a.length&&n*f0<=FM;n++){const dB=20*Math.log10(a[n]/mx+1e-9),y=pt+Math.min(1,-dB/RANGE)*h;g.moveTo(X(n*f0),pt+h);g.lineTo(X(n*f0),y)}g.stroke()}
+  // ta voix
+  if(fb&&an){const bw=ctx.sampleRate/an.fftSize,n=Math.min(fb.length,Math.ceil(FM/bw));let mx=-200;for(let i=2;i<n;i++)mx=Math.max(mx,fb[i]);
+    specTop=specTop+.15*(mx-specTop);
+    g.strokeStyle='#e9efe9';g.lineWidth=1.6;g.beginPath();
+    for(let i=1;i<n;i++){const y=pt+Math.max(0,Math.min(1,(specTop-fb[i])/RANGE))*h;i===1?g.moveTo(X(i*bw),y):g.lineTo(X(i*bw),y)}g.stroke();
+    g.fillStyle='#0a201ecc';g.fillRect(W-150,pt+22,142,22);g.fillStyle='#e9efe9';g.textAlign='right';
+    if(R.lastDb!=null)g.fillText(`brillance : ${R.lastDb.toFixed(0)} dB / corps`,W-12,pt+37)}
+  else if(!R.ghost){g.fillStyle='#9fb7b2';g.textAlign='center';g.font='15px Inter,sans-serif';g.fillText(on?'Chante une voyelle tenue…':'Démarre le micro, ou écoute un exemple',W/2,pt+h/2)}
+}
+function drawRTrail(t){
+  const [g,W,H]=fit($('rtrail')),pl=30,pr=8,pt=8,pb=8,w=W-pl-pr,h=H-pt-pb,Y=v=>pt+(1-Math.min(100,v)/100)*h,X=s=>pl+(1-(t-s)/15)*w;
+  g.clearRect(0,0,W,H);
+  for(const [a,b,c] of [[0,35,'#8a6a5a22'],[35,60,'#f2c14e18'],[60,85,'#59d98e30'],[85,100,'#ff6f5922']]){g.fillStyle=c;g.fillRect(pl,Y(b),w,Y(a)-Y(b))}
+  g.fillStyle='#9fb7b2';g.font='11px Inter,sans-serif';g.textAlign='right';for(const v of [0,35,60,85])g.fillText(v,pl-4,Y(v)+4);
+  g.strokeStyle='#59d98e';g.lineWidth=2.5;g.beginPath();let pen=false;
+  for(const p of R.trail){if(p.v==null){pen=false;continue}const x=X(p.t),y=Y(p.v);pen?g.lineTo(x,y):g.moveTo(x,y);pen=true}g.stroke();
+}
+new ResizeObserver(()=>{if(curView==='res'&&!on){drawSpec(null);drawRTrail(performance.now()/1000)}}).observe($('rspec'));
+function renderReso(){renderRx();renderCal();renderRHist();rmicTxt();drawSpec(null);drawRTrail(performance.now()/1000);resoRun()}
+
+showView({resonance:'res',bilan:'bil',libre:'lib',enregistrement:'rec'}[location.hash.slice(1)]||'par');
 
 // analyse de fichier
 $('file').onchange=async e=>{
