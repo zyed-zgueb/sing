@@ -360,8 +360,8 @@ let micSrc=null;
 function micPause(){try{an?.stream?.getTracks().forEach(t=>t.stop());micSrc?.disconnect()}catch{}setSession('playback')}
 async function micResume(){
   if(!on)return;setSession('play-and-record');
-  try{const s=await navigator.mediaDevices.getUserMedia(MIC);micSrc=getCtx().createMediaStreamSource(s);micSrc.connect(an);an.stream=s;muteUntil=Math.max(muteUntil,performance.now()+250)}
-  catch{msg.textContent='Le micro ne s’est pas rallumé après la note. Clique sur « Commencer la série », ou décoche « Couper le micro pendant la note » dans Réglages.'}
+  try{const s=await navigator.mediaDevices.getUserMedia(MIC);await getCtx().resume();micSrc=getCtx().createMediaStreamSource(s);micSrc.connect(an);an.stream=s;muteUntil=Math.max(muteUntil,performance.now()+250)}
+  catch{const t='Le micro ne s’est pas rallumé après la note. Décoche « Couper le micro pendant la note » dans Réglages et aide, puis relance la série.';msg.textContent=t;try{$('gstate').textContent=t}catch{}}
 }
 async function start(){
   try{
@@ -372,13 +372,17 @@ async function start(){
     micSrc=c.createMediaStreamSource(s);micSrc.connect(an);an.stream=s;
     on=true;t0=performance.now();trail=[];$('mic').textContent='Arrêter';msg.textContent='';loop();
   }catch(e){
-    msg.textContent="Le micro n'est pas accessible ici. Ouvre le fichier justesse.html dans Chrome ou Safari sur ton ordinateur, ou utilise l'analyse d'un enregistrement plus bas.";
+    const n=e&&e.name,t=n==='NotAllowedError'||n==='SecurityError'?'Accès au micro refusé. Clique sur le cadenas à gauche de l’adresse, mets « Micro » sur « Autoriser », puis recharge la page. (Dans la vue intégrée à Claude, le micro est toujours bloqué : ouvre zyed-zgueb.github.io/sing dans Chrome.)':
+      n==='NotFoundError'?'Aucun micro trouvé. Vérifie qu’un micro est branché et choisi dans les réglages du système.':
+      n==='NotReadableError'?'Le micro est déjà utilisé par une autre application (visio, enregistreur…). Ferme-la puis réessaie.':
+      'Le micro n’a pas pu démarrer ('+(n||'erreur inconnue')+'). Recharge la page et réessaie.';
+    msg.textContent=t;try{$('gstate').textContent=t}catch{}
   }
 }
 function stop(){on=false;cancelAnimationFrame(raf);an?.stream.getTracks().forEach(t=>t.stop());$('mic').textContent='Démarrer le micro'}
 $('mic').onclick=()=>on?stop():start();
 
-let sm=null,lastV=0,miss=0,muteUntil=0,gm=null;
+let sm=null,lastV=0,miss=0,muteUntil=0,gm=null,lastSound=performance.now();
 function loop(){
   const t=(performance.now()-t0)/1000;
   // pendant la note de référence : on n'écoute pas le micro
@@ -390,6 +394,11 @@ function loop(){
     raf=requestAnimationFrame(loop);return;
   }
   an.getFloatTimeDomainData(buf);
+  // surveillance : le micro capte-t-il quelque chose ?
+  {let e=0;for(let i=0;i<buf.length;i+=8)e+=buf[i]*buf[i];if(Math.sqrt(e/(buf.length/8))>0.003)lastSound=performance.now();
+   if(ctx.state!=='running')ctx.resume().catch(()=>{});
+   if(performance.now()-lastSound>5000&&typeof G!=='undefined'&&G.ph==='sing'&&performance.now()-(G.t0||0)>5000){lastSound=performance.now();
+     $('gstate').textContent='Le micro ne capte aucun son. Vérifie qu’il est autorisé (cadenas à gauche de l’adresse) et que c’est le bon micro qui est choisi.'}}
   const f=detect(buf,ctx.sampleRate);
   const L=+$('smooth').value;
   let m=null;
