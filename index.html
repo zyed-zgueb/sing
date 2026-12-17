@@ -43,7 +43,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 select{background:#173d3a;color:#e9efe9}
 #msg{margin-top:12px;font-size:15px;color:var(--mid);min-height:1.5em}
 </style>
-<header id="hdr"><div class="wrap"><div class="ghead top"><h1>Justesse vocale</h1><nav class="modes" aria-label="Vues"><button id="mPar" aria-pressed="true">Parcours</button><button id="mRes" aria-pressed="false">Résonance</button><button id="mBil" aria-pressed="false">Bilan</button><button id="mLib" aria-pressed="false">Mode libre</button><button id="mRec" aria-pressed="false">Enregistrement</button></nav></div></div></header>
+<header id="hdr"><div class="wrap"><div class="ghead top"><h1>Justesse vocale</h1><nav class="modes" aria-label="Vues"><button id="mPar" aria-pressed="true">Parcours</button><button id="mRes" aria-pressed="false">Résonance</button><button id="mTen" aria-pressed="false">Tenue</button><button id="mBil" aria-pressed="false">Bilan</button><button id="mLib" aria-pressed="false">Mode libre</button><button id="mRec" aria-pressed="false">Enregistrement</button></nav></div></div></header>
 <section id="tool"><div class="wrap">
 <style>
 .game{background:#0a201e;border-radius:14px;padding:16px 18px;margin:14px 0 18px;position:relative;overflow:hidden}
@@ -383,6 +383,95 @@ details.bareme ul{padding-left:20px}
 <p class="rleg">Chaque pic est une harmonique de ta voix. Zone verte : le corps du son (80 à 2 000 Hz). Zone jaune : la brillance (2 000 à 4 000 Hz). Plus les pics de la zone jaune sont hauts, plus le son est clair. En gris : le dernier exemple écouté.</p>
 <h3 class="h3s">Ta clarté sur les 15 dernières secondes</h3>
 <canvas id="rtrail"></canvas>
+</div>
+</div>
+</div></section>
+
+<style>
+#tenue{padding-top:12px}
+#tenue h2{font-size:clamp(26px,4.5vw,36px)}
+#tenue .sub{color:#9fb7b2;margin:6px 0 14px;font-size:15px}
+#tenue .ok{color:#59d98e}#tenue .ko{color:#ff6f59}#tenue .meh{color:#f2c14e}
+#tex button[data-st=stable]{border-bottom:4px solid #59d98e}#tex button[data-st=tremble]{border-bottom:4px solid #f2c14e}
+#tex button[data-st=baisse]{border-bottom:4px solid #ff6f59}#tex button[data-st=eteint]{border-bottom:4px solid #8a6a5a}
+#tgo{background:var(--acc);color:#1a0a06}#tmic{background:var(--acc);color:#1a0a06}
+#txt{font:800 clamp(20px,3.5vw,26px) Archivo,sans-serif;margin:4px 0 4px}
+#tstate{font-size:18px;font-weight:600;min-height:2.6em;margin:4px 0 10px}
+#tstate .big2{color:#f2c14e}
+#tpfill{height:100%;width:0;background:#59d98e;transition:width .1s linear}
+#tdiag{margin-top:14px;display:none}#tdiag.on{display:block}
+#tdiag h3{font:800 24px Archivo,sans-serif;margin:0 0 6px}
+#tdiag table,#thist table,.tparts{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 12px}
+#tdiag td,#tdiag th,#thist td,#thist th{padding:6px 8px;border-top:1px solid #1f3a37;text-align:left}
+#tdiag th,#thist th{color:#9fb7b2;font-weight:600;font-size:13px}
+.tsub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.tsub div{background:#0a201e;border-radius:10px;padding:8px 10px}
+.tsub .lab{font-size:12px}.tsub b{font:800 26px Archivo,sans-serif;display:block}
+@media(max-width:520px){.tsub{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#tpitch{width:100%;height:250px;display:block;background:#0a201e;border-radius:12px}
+#tvol{width:100%;height:110px;display:block;background:#0a201e;border-radius:12px}
+@media(min-width:921px){#tenue .right{position:sticky;top:12px}}
+#tenue .steps span.ok,#reso .steps span.ok{color:#0a201e}
+</style>
+<section class="sec view" id="tenue" hidden><div class="wrap">
+<div class="cols">
+<div class="left">
+<h2>Tenue et stabilité</h2>
+<p class="sub">Ici on regarde si le son reste <b>droit</b> une fois lancé : sans trembler, sans baisser ni monter, sans s’éteindre. La justesse est affichée, mais elle ne compte pas dans ce score.</p>
+
+<div class="rcard">
+<h3>1. Entendre la différence</h3>
+<p>Quatre tenues de 3 secondes sur la même note. Pendant l’écoute, la courbe de l’exemple défile en gris à droite : regarde sa forme.</p>
+<div class="rrow"><label for="tnote">Note</label><select id="tnote"></select></div>
+<div class="rex" id="tex"><button data-st="stable">Stable</button><button data-st="tremble">Qui tremble</button><button data-st="baisse">Qui baisse</button><button data-st="eteint">Qui s’éteint</button></div>
+<div class="rexd" id="texd">Clique sur un exemple.</div>
+</div>
+
+<div class="rcard">
+<h3>2. Exercices de tenue</h3>
+<p style="color:#9fb7b2;font-size:14px">On allonge la tenue petit à petit : 2 secondes au niveau 1, jusqu’à 10 secondes au niveau 7. Chaque série fait 4 essais, avec la note jouée avant chaque essai. Réussi si 3 essais sur 4 dépassent 65 en stabilité. Après 2 séries réussies, tu passes au niveau suivant.</p>
+<div class="mods" id="txs"></div>
+<div class="rrow"><label for="tsyl">Syllabe</label><select id="tsyl"><option value="mé">mé</option><option value="nnn">nnn (bouche fermée)</option><option value="ma">ma</option><option value="mo">mo</option><option value="mi">mi</option></select></div>
+<div id="txt">–</div>
+<div class="steps" id="tsteps"></div>
+<div id="tstate">Clique sur « Commencer la série » : tu entends la note, puis tu la tiens.</div>
+<div class="pbar"><div id="tpfill"></div></div>
+<div class="gbtns"><button id="tgo">Commencer la série</button><button class="ghost" id="tref">Écouter la note</button></div>
+<div id="tdiag"></div>
+</div>
+
+<div class="rcard">
+<h3>Tes séries de tenue</h3>
+<div id="thist"></div>
+</div>
+
+<details class="bareme"><summary>Comment la stabilité est calculée</summary>
+<p>On écarte la première demi-seconde (c’est l’attaque, travaillée dans le Parcours), puis on regarde le reste de la tenue sous quatre angles. Chacun est noté sur 100.</p>
+<ul>
+<li><b>Tremblement (40 %)</b> : les petites variations rapides de hauteur, comme une main qui tremble en tenant un verre plein. On compare chaque instant à la moyenne des 0,4 seconde autour. Moins de 3 cents de tremblement = 100, 6 cents = 85, 12 cents = 55, 20 cents = 25, 30 cents et plus = 0 (100 cents = un demi-ton).</li>
+<li><b>Dérive (30 %)</b> : est-ce que la note glisse doucement vers le bas (souvent, le souffle qui lâche) ou vers le haut (souvent, on pousse) entre le début et la fin ? Moins de 5 cents = 100, 15 = 80, 30 = 50, 50 = 20, 80 et plus = 0.</li>
+<li><b>Volume (20 %)</b> : est-ce que le son garde la même force, comme une voiture qui roule à vitesse constante, ou est-ce qu’il s’éteint (ou gonfle) ? On additionne l’écart de volume entre le début et la fin et les à-coups. Moins de 1,5 dB = 100, 4 dB = 75, 8 dB = 40, 14 dB et plus = 0.</li>
+<li><b>Continuité (10 %)</b> : la part du temps où ta voix est bien entendue, sans coupure. 100 % = 100, 95 % = 90, 80 % = 50, 60 % et moins = 0.</li>
+</ul>
+<p><b>Le score</b> : la moitié vient de la moyenne des quatre (avec leurs poids), l’autre moitié du plus faible des quatre. Comme ça, un gros défaut ne se rattrape pas avec le reste : un son parfaitement droit qui s’éteint à la fin n’est pas une tenue stable.</p>
+<p><b>Repères</b> : 0–40 instable · 40–65 ça bouge encore · <b>65–85 stable, c’est l’objectif</b> · au-delà de 85, très stable.</p>
+<p><b>À savoir</b> : un vrai vibrato, régulier, compterait ici comme du tremblement. Ce n’est pas grave : pour l’instant on travaille un son droit, le vibrato viendra plus tard. Hors série, le chiffre en direct est calculé sur tes 2,5 dernières secondes.</p>
+</details>
+</div>
+
+<div class="right">
+<div class="rlive">
+  <div><div class="lab">Stabilité</div><div class="big" id="tval">–</div></div>
+  <div><div class="lab" style="text-align:right">Tu chantes</div><div class="tgt" id="tsung">–</div><div class="hz" id="tjus"></div></div>
+</div>
+<div class="rlvl" id="tlvl">Démarre le micro et tiens une note.</div>
+<div class="tsub" id="tsubs"><div><div class="lab">Tremblement</div><b id="t_w">–</b></div><div><div class="lab">Dérive</div><b id="t_d">–</b></div><div><div class="lab">Volume</div><b id="t_v">–</b></div><div><div class="lab">Continuité</div><b id="t_c">–</b></div></div>
+<div class="rrow"><button id="tmic">Démarrer le micro</button></div>
+<h3 class="h3s">Hauteur sur les 8 dernières secondes</h3>
+<canvas id="tpitch"></canvas>
+<p class="rleg">La ligne du milieu est la note choisie. Bande vert foncé : à moins de 10 cents. Bande vert clair : à moins de 25 cents. Une tenue stable fait une ligne bien plate, même si elle n’est pas pile au milieu.</p>
+<h3 class="h3s">Volume</h3>
+<canvas id="tvol"></canvas>
 </div>
 </div>
 </div></section>
@@ -865,26 +954,28 @@ $('mods').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)retur
 function stopSeries(){G.ph='idle';$('win').classList.remove('on');renderLevel();$('gstate').textContent='Série arrêtée. Clique sur « Commencer la série » pour reprendre.'}
 $('gstart').onclick=()=>{G.ph==='idle'||G.ph==='diag'?startSeries():stopSeries()};
 $('gagain').onclick=()=>{if(G.ph!=='sing')return;const m=MODS[G.mod];playSeq(m.n.slice(G.st),m.n.length>1?0.9:1.6);G.t0+=2000};
-const VIEWS={par:'mPar',res:'mRes',bil:'mBil',lib:'mLib',rec:'mRec'};
+const VIEWS={par:'mPar',res:'mRes',ten:'mTen',bil:'mBil',lib:'mLib',rec:'mRec'};
 let curView='par';
 function setMode(p){showView(p?'par':'lib')}
 function showView(v){
   if(curView==='par'&&v!=='par'&&G.ph!=='idle'&&G.ph!=='diag')stopSeries();
+  if(curView==='ten'&&v!=='ten'&&T.ph!=='idle'&&T.ph!=='diag')tStop();
   if(curView==='res'&&v!=='res'){if(R.ph!=='idle'&&R.ph!=='diag')rStop();R.cap=null}
   curView=v;
   for(const [k,id] of Object.entries(VIEWS))$(id).setAttribute('aria-pressed',k===v);
-  $('tool').hidden=!(v==='par'||v==='lib');$('prog').hidden=v!=='bil';$('rec').hidden=v!=='rec';$('reso').hidden=v!=='res';
+  $('tool').hidden=!(v==='par'||v==='lib');$('prog').hidden=v!=='bil';$('rec').hidden=v!=='rec';$('reso').hidden=v!=='res';$('tenue').hidden=v!=='ten';
   $('game').style.display=v==='par'?'':'none';$('free').style.display=v==='lib'?'flex':'none';
   if(v==='par'){if(!unlocked(G.mod))G.mod=0;renderLevel()}
   if(v==='lib'){G.ph='idle';setZone()}
   if(v==='bil')renderProg();
   if(v==='res')renderReso();
-  try{history.replaceState(null,'','#'+{par:'parcours',res:'resonance',bil:'bilan',lib:'libre',rec:'enregistrement'}[v])}catch{}
+  if(v==='ten')renderTenue();
+  try{history.replaceState(null,'','#'+{par:'parcours',res:'resonance',ten:'tenue',bil:'bilan',lib:'libre',rec:'enregistrement'}[v])}catch{}
 }
 for(const [k,id] of Object.entries(VIEWS))$(id).onclick=()=>showView(k);
 // ---------- historique ----------
 let HIST=store.get('jv2-hist',[]);
-let RESO=store.get('jv2-reso',[]),CAL=store.get('jv2-calib',null);
+let RESO=store.get('jv2-reso',[]),CAL=store.get('jv2-calib',null),TEN=store.get('jv2-ten',[]);
 const FNAME='historique-chant.json';
 let dir=null;
 const idb=(op,k,v)=>new Promise(res=>{try{const r=indexedDB.open('justesse',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');
@@ -897,11 +988,11 @@ async function writeFile(){
   if(!dir)return false;
   try{if(await dir.queryPermission({mode:'readwrite'})!=='granted')return false;
     const fh=await dir.getFileHandle(FNAME,{create:true}),w=await fh.createWritable();
-    await w.write(JSON.stringify({app:'justesse-vocale',version:1,series:HIST,reso:RESO,calib:CAL},null,1));await w.close();return true}catch{return false}
+    await w.write(JSON.stringify({app:'justesse-vocale',version:1,series:HIST,reso:RESO,calib:CAL,ten:TEN},null,1));await w.close();return true}catch{return false}
 }
 async function syncFile(){
   try{const fh=await dir.getFileHandle(FNAME,{create:true}),f=await fh.getFile(),t=await f.text();
-    if(t.trim()){const j=JSON.parse(t);merge(j.series||[]);mergeReso(j)}}catch{}
+    if(t.trim()){const j=JSON.parse(t);merge(j.series||[]);mergeReso(j);mergeTen(j)}}catch{}
   store.set('jv2-hist',HIST);const ok=await writeFile();saveStatus(ok);renderProg();
 }
 function saveStatus(ok){
@@ -918,10 +1009,10 @@ $('psave').onclick=async()=>{
   }catch{}
 };
 $('pexp').onclick=()=>{
-  const b=new Blob([JSON.stringify({app:'justesse-vocale',version:1,series:HIST,reso:RESO,calib:CAL},null,1)],{type:'application/json'}),a=document.createElement('a');
+  const b=new Blob([JSON.stringify({app:'justesse-vocale',version:1,series:HIST,reso:RESO,calib:CAL,ten:TEN},null,1)],{type:'application/json'}),a=document.createElement('a');
   a.href=URL.createObjectURL(b);a.download=FNAME;document.body.appendChild(a);a.click();a.remove();
 };
-$('pimp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());merge(j.series||j||[]);mergeReso(j);store.set('jv2-hist',HIST);await writeFile();renderProg();renderMods()}catch{$('save').textContent='Ce fichier n’est pas un historique valide.'}};
+$('pimp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());merge(j.series||j||[]);mergeReso(j);mergeTen(j);store.set('jv2-hist',HIST);await writeFile();renderProg();renderMods()}catch{$('save').textContent='Ce fichier n’est pas un historique valide.'}};
 (async()=>{dir=await idb('get','dir');let ok=false;if(dir){try{ok=await dir.queryPermission({mode:'readwrite'})==='granted'}catch{}if(ok)await syncFile()}saveStatus(ok);})();
 
 function recordSeries(rec){HIST.push(rec);store.set('jv2-hist',HIST);writeFile().then(ok=>saveStatus(ok));renderProg()}
@@ -1298,7 +1389,220 @@ function drawRTrail(t){
 new ResizeObserver(()=>{if(curView==='res'&&!on){drawSpec(null);drawRTrail(performance.now()/1000)}}).observe($('rspec'));
 function renderReso(){renderRx();renderCal();renderRHist();rmicTxt();drawSpec(null);drawRTrail(performance.now()/1000);resoRun()}
 
-showView({resonance:'res',bilan:'bil',libre:'lib',enregistrement:'rec'}[location.hash.slice(1)]||'par');
+// ================= Tenue et stabilité =================
+const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y);return s[s.length>>1]};
+const sdv=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)))};
+function linfit(xs,ys){const mx=mean(xs),my=mean(ys);let sxy=0,sxx=0;for(let i=0;i<xs.length;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)**2}const b=sxx?sxy/sxx:0;return {b,res:ys.map((y,i)=>y-(my+b*(xs[i]-mx)))}}
+const ST_W=[[3,100],[6,85],[12,55],[20,25],[30,0]],ST_D=[[5,100],[15,80],[30,50],[50,20],[80,0]],ST_V=[[1.5,100],[4,75],[8,40],[14,0]],ST_C=[[.6,0],[.8,50],[.95,90],[1,100]];
+// fr : images voisées après l'attaque, {t (s), c (cents par rapport à la cible), db}
+function stabParts(fr,cont=1){
+  if(fr.length<15)return null;
+  const md=median(fr.map(f=>f.c));fr=fr.filter(f=>Math.abs(f.c-md)<250);if(fr.length<15)return null;
+  const n=fr.length,T=fr[n-1].t-fr[0].t,ts=fr.map(f=>f.t);
+  const drift=linfit(ts,fr.map(f=>f.c)).b*T;
+  const res=[];let j0=0,j1=0,sum=0;
+  for(let i=0;i<n;i++){while(j1<n&&fr[j1].t<=fr[i].t+.2){sum+=fr[j1].c;j1++}while(fr[j0].t<fr[i].t-.2){sum-=fr[j0].c;j0++}res.push(fr[i].c-sum/(j1-j0))}
+  const wob=sdv(res);
+  const lv=linfit(ts,fr.map(f=>f.db)),vdiff=lv.b*T,vol=Math.abs(vdiff)+sdv(lv.res);
+  const p={wob,drift,vol,vdiff,cont,jus:median(fr.map(f=>Math.abs(f.c))),w:pw(wob,ST_W),d:pw(Math.abs(drift),ST_D),v:pw(vol,ST_V),c:pw(cont,ST_C)};
+  // moyenne pondérée, tirée vers le point le plus faible (un gros défaut ne se rattrape pas avec le reste)
+  p.sc=.5*(.4*p.w+.3*p.d+.2*p.v+.1*p.c)+.5*Math.min(p.w,p.d,p.v,p.c);return p;
+}
+const stLvl=v=>v<40?'instable':v<65?'ça bouge encore':v<85?'stable':'très stable';
+const stCol=v=>v==null?'#e9efe9':v<40?'#ff6f59':v<65?'#f2c14e':'#59d98e';
+
+// ---------- exemples ----------
+const TEXN={stable:'Stable',tremble:'Qui tremble',baisse:'Qui baisse',eteint:'Qui s’éteint'};
+const TEXD={
+ stable:'Le son part et reste à la même hauteur et à la même force jusqu’au bout. La courbe est une ligne plate.',
+ tremble:'La hauteur bouge vite et sans régularité, comme une main qui tremble en tenant un verre plein. Souvent : gorge crispée, souffle par à-coups.',
+ baisse:'La note glisse doucement vers le bas. C’est le défaut le plus courant : le souffle lâche au fil de la tenue.',
+ eteint:'Le son perd de la force et finit par s’effondrer, avec la note qui baisse un peu à la fin. On a dépensé trop d’air au début.'};
+const TCUR={
+ stable:t=>({c:0,db:0}),
+ tremble:t=>({c:18*Math.sin(2*Math.PI*3.1*t)+13*Math.sin(2*Math.PI*4.7*t+1)+9*Math.sin(2*Math.PI*7.3*t+2),db:1.5*Math.sin(2*Math.PI*2.3*t)}),
+ baisse:t=>({c:-55*(t/3)**1.3,db:-3*t/3}),
+ eteint:t=>({c:-20*(t/3)**2,db:-14*(t/3)**1.6})};
+function exStab(st){const fr=[];for(let t=.6;t<=2.75;t+=1/60){const v=TCUR[st](t);fr.push({t,c:v.c,db:v.db})}return stabParts(fr,1)}
+const T={note:store.get('jv2-tnote',50),lv:store.get('jv2-tlv',0),syl:store.get('jv2-tsyl','mé'),ph:'idle',tr:[],ghost:null,run:null,res:[]};
+function playTex(st){
+  const c=getCtx();c.resume();
+  const f0=m2f(T.note),a=exAmps(f0,'é','clair'),dur=3,t=c.currentTime+.05,cur=TCUR[st],N=301;
+  const w=c.createPeriodicWave(new Float32Array(a.length),a,{disableNormalization:true});
+  const fq=new Float32Array(N),gn=new Float32Array(N);
+  for(let i=0;i<N;i++){const s=i/(N-1)*dur,v=cur(s),env=Math.min(1,s/.12,(dur-s)/.25);fq[i]=f0*2**(v.c/1200);gn[i]=.28*10**(v.db/20)*Math.max(0,env)}
+  const o=c.createOscillator(),g=c.createGain();o.setPeriodicWave(w);
+  o.frequency.setValueCurveAtTime(fq,t,dur);g.gain.setValueCurveAtTime(gn,t,dur);
+  o.connect(g).connect(out());o.start(t);o.stop(t+dur+.05);
+  muteUntil=Math.max(muteUntil,performance.now()+dur*1000+400);
+  T.ghost={st,t0:performance.now()/1000+.05,dur,cur};T.tgt=T.note;
+  for(const b of $('tex').querySelectorAll('button'))b.classList.toggle('cur',b.dataset.st===st);
+  const p=exStab(st);
+  $('texd').innerHTML=`<b>${TEXN[st]}</b> : stabilité <b class="n">${Math.round(p.sc)}</b> <span style="color:#9fb7b2">(tremblement ${Math.round(p.w)} · dérive ${Math.round(p.d)} · volume ${Math.round(p.v)})</span><br>${TEXD[st]}`;
+  showParts(p);tenRun();
+}
+$('tex').onclick=e=>{const b=e.target.closest('button');if(b&&(T.ph==='idle'||T.ph==='diag'))playTex(b.dataset.st)};
+$('tnote').innerHTML=Array.from({length:25},(_,i)=>36+i).map(m=>`<option value="${m}">${name(m)}</option>`).join('');
+$('tnote').value=T.note;$('tsyl').value=T.syl;
+$('tnote').onchange=()=>{T.note=+$('tnote').value;store.set('jv2-tnote',T.note)};
+$('tsyl').onchange=()=>{T.syl=$('tsyl').value;store.set('jv2-tsyl',T.syl)};
+const tmicTxt=()=>{$('tmic').textContent=on?'Arrêter le micro':'Démarrer le micro'};
+$('tmic').onclick=async()=>{if(on)stop();else await start();tmicTxt();if(on)tenRun()};
+function showParts(p){
+  for(const [k,id] of [['w','t_w'],['d','t_d'],['v','t_v'],['c','t_c']]){const v=p?p[k]:null;$(id).textContent=v==null?'–':Math.round(v);$(id).style.color=stCol(v)}
+}
+
+// ---------- exercices ----------
+const TLV=[2,3,4,5,6,8,10],TNH=4,TMIN=65;
+const tOk=lv=>TEN.filter(r=>r.lv===lv&&r.ok).length;
+function renderTx(){
+  $('txs').innerHTML=TLV.map((d,i)=>`<button data-i="${i}" class="${i===T.lv?'cur':''}">Niv. ${i+1} · ${d} s${tOk(i)?`<small>${'✓'.repeat(Math.min(2,tOk(i)))}</small>`:''}</button>`).join('');
+  $('txt').textContent=`Niveau ${T.lv+1} : tenir ${TLV[T.lv]} secondes`;renderTSteps();
+}
+function renderTSteps(){$('tsteps').innerHTML=Array.from({length:TNH},(_,i)=>{const r=T.res[i];return `<span class="${i===T.h&&T.ph==='sing'?'now':r&&r.sc>=TMIN?'ok':''}">${r?r.sc==null?'–':Math.round(r.sc):'essai '+(i+1)}</span>`}).join('')}
+$('txs').onclick=e=>{const b=e.target.closest('button');if(!b||(T.ph!=='idle'&&T.ph!=='diag'))return;T.lv=+b.dataset.i;store.set('jv2-tlv',T.lv);T.ph='idle';T.res=[];$('tdiag').classList.remove('on');$('tstate').textContent='Clique sur « Commencer la série ».';renderTx()};
+$('tref').onclick=async()=>{await loadPiano();playSeq([T.note],1.4)};
+let tRun=0;
+const sylTxt=()=>T.syl==='nnn'?'« nnn », bouche fermée':`« ${T.syl} »`;
+async function tSeries(){
+  if(!on){await start();tmicTxt();tenRun()}if(!on)return;
+  const id=++tRun,D=TLV[T.lv];T.res=[];T.h=0;$('tdiag').classList.remove('on');$('tgo').textContent='Arrêter';
+  await loadPiano();
+  for(let h=0;h<TNH;h++){
+    if(id!==tRun)return;
+    T.h=h;T.ph='listen';renderTSteps();$('tpfill').style.width='0';
+    $('tstate').innerHTML=`Essai ${h+1} sur ${TNH} : écoute la note…`;
+    const d=playSeq([T.note],1.0);await wait(d*1000+250);if(id!==tRun)return;
+    $('tstate').innerHTML=`Tiens ${sylTxt()} pendant <span class="big2">${D} s</span>, d’un seul souffle.`;
+    T.tgt=T.note;T.ph='sing';T.cur={vt:0,fr:[],first:null,last:null,t0:performance.now()/1000};renderTSteps();
+    while(T.ph==='sing'&&id===tRun){
+      await wait(50);const c=T.cur,now=performance.now()/1000;
+      if(c.vt>=D)break;
+      if(c.first==null&&now-c.t0>8)break;
+      if(c.first!=null&&now-c.first>D*1.6+5)break;
+    }
+    if(id!==tRun)return;
+    const c=T.cur,el=c.first==null?0:Math.max(.01,c.last-c.first),cont=c.first==null?0:Math.min(1,c.vt/el);
+    const p=c.vt>=Math.min(D,1.2)?stabParts(c.fr,cont):null;
+    T.res.push(p?{...p}:{sc:null});T.ph='rest';renderTSteps();showParts(p);
+    $('tstate').innerHTML=!p?'Je n’ai pas assez entendu ta voix sur cet essai. Rapproche-toi du micro et tiens le son jusqu’au bout de la barre.':`Essai ${h+1} : stabilité <b style="color:${stCol(p.sc)}">${Math.round(p.sc)}</b>, ${stLvl(p.sc)}. ${h<TNH-1?'Respire…':''}`;
+    await wait(h<TNH-1?2200:700);
+  }
+  if(id!==tRun)return;tDiag();
+}
+function tStop(){tRun++;T.ph='idle';T.cur=null;$('tgo').textContent='Commencer la série';$('tpfill').style.width='0';$('tstate').textContent='Série arrêtée.';renderTSteps()}
+$('tgo').onclick=()=>{if(T.ph==='idle'||T.ph==='diag')tSeries();else tStop()};
+const TADV={
+ w:'Ton son tremble. C’est souvent la gorge qui se crispe ou un souffle qui sort par à-coups. Chante plus doucement, épaules basses, comme si tu faisais vaciller la flamme d’une bougie sans l’éteindre. Entre deux séries, souffle dans une paille plongée dans un verre d’eau : les bulles doivent rester régulières. Puis chante la note dans la paille.',
+ dDown:'Ta note baisse en cours de route : le souffle lâche. Prends ton air avant (c’est le ventre qui gonfle, pas les épaules), puis garde le ventre engagé jusqu’au bout, comme quand tu retiens une porte. Pense la note un peu « au-dessus ».',
+ dUp:'Ta note monte en cours de route : tu pousses de plus en plus. Garde le même effort du début à la fin, sans serrer la gorge.',
+ vDown:'Le son s’éteint : tu dépenses trop d’air au début. Commence moins fort, à 6 sur 10, et garde ce niveau jusqu’au bout, comme une voiture qu’on garde à 50 km/h.',
+ vUp:'Ton volume fait des vagues ou gonfle en cours de route. Pense à un fil de son tendu bien droit : même force du début à la fin.',
+ c:'Le son se coupe, ou le micro te perd par moments. Rapproche-toi du micro et tiens d’un seul souffle, sans reprise. Si l’air manque, reviens au niveau d’avant.'};
+function tDiag(){
+  const D=TLV[T.lv],res=T.res,val=res.filter(r=>r.sc!=null);T.ph='diag';$('tgo').textContent='Recommencer la série';
+  const n=val.filter(r=>r.sc>=TMIN).length,ok=n>=3,avg=val.length?mean(val.map(r=>r.sc)):null;
+  const P=k=>val.length?mean(val.map(r=>r[k])):null;
+  const parts={w:P('w'),d:P('d'),v:P('v'),c:P('c')},drift=P('drift'),vdiff=P('vdiff'),jus=P('jus');
+  const prev=(()=>{for(let i=TEN.length-1;i>=0;i--)if(TEN[i].lv===T.lv)return TEN[i];return null})();
+  const rec={d:localISO(),lv:T.lv,dur:D,syl:T.syl,note:T.note,sc:res.map(r=>r.sc==null?null:Math.round(r.sc)),avg:avg==null?null:Math.round(avg),ok,parts:Object.fromEntries(Object.entries(parts).map(([k,v])=>[k,v==null?null:Math.round(v)]))};
+  if(val.length){TEN.push(rec);store.set('jv2-ten',TEN);writeFile().then(o=>saveStatus(o))}
+  const nOk=tOk(T.lv);
+  let weak=null;if(val.length){const ks=['w','d','v','c'].sort((a,b)=>parts[a]-parts[b]);weak=ks[0]}
+  const adv=weak==null?'':weak==='d'?(drift<0?TADV.dDown:TADV.dUp):weak==='v'?(vdiff<0?TADV.vDown:TADV.vUp):TADV[weak];
+  let verdict;
+  if(!val.length)verdict='Le micro n’a presque pas entendu ta voix. Vérifie le micro, rapproche-toi, et tiens le son jusqu’au bout de la barre.';
+  else if(ok&&nOk>=2)verdict=T.lv<TLV.length-1?`C’est acquis (${nOk} séries réussies). Passe au niveau ${T.lv+2} : ${TLV[T.lv+1]} secondes.`:'C’est acquis : tu tiens 10 secondes stables. Essaie maintenant les autres syllabes, ou des notes plus hautes et plus basses.';
+  else if(ok)verdict='Réussi ! Refais une série pour confirmer : à la deuxième série réussie, tu passes au niveau suivant.';
+  else if(avg<40&&T.lv>0)verdict=`Pas encore. ${D} secondes, c’est peut-être un peu long pour l’instant : refais une ou deux séries au niveau ${T.lv}, puis reviens.`;
+  else verdict='Pas encore. Refais la série en suivant le conseil ci-dessous.';
+  const cmp=prev&&prev.avg!=null&&avg!=null?` (dernière fois à ce niveau : ${prev.avg}${avg-prev.avg>=3?', <span class="ok">en progrès</span>':avg-prev.avg<=-3?', un peu moins bien':''})`:'';
+  const f=v=>v==null?'–':Math.round(v);
+  $('tdiag').innerHTML=`<h3 class="${ok?'ok':''}">${ok?'Réussi':val.length?'Pas encore':'Pas de mesure'}</h3>
+   <p>${n} essai${n>1?'s':''} sur ${TNH} au-dessus de ${TMIN}. Moyenne : <b>${f(avg)}</b>${cmp}.</p>
+   <table><tr><th></th><th>Stabilité</th><th>Tremblement</th><th>Dérive</th><th>Volume</th><th>Justesse</th></tr>${res.map((r,i)=>r.sc==null?`<tr><td>Essai ${i+1}</td><td>–</td><td></td><td></td><td></td><td></td></tr>`:`<tr><td>Essai ${i+1}</td><td><b style="color:${stCol(r.sc)}">${f(r.sc)}</b></td><td>${f(r.wob)} cents</td><td>${r.drift>0?'+':''}${f(r.drift)} cents</td><td>${r.vdiff>0?'+':''}${r.vdiff.toFixed(0)} dB</td><td>${f(r.jus)} cents</td></tr>`).join('')}</table>
+   <p><b>${verdict}</b></p>${adv?`<p>${adv}</p>`:''}${jus!=null&&jus>35?`<p style="color:#9fb7b2">Ta tenue est à ${Math.round(jus)} cents de la note en moyenne : c’est la justesse, travaillée dans le Parcours. Ici, ce qui compte, c’est que la ligne reste plate.</p>`:''}`;
+  $('tdiag').classList.add('on');$('tstate').textContent='Série terminée.';$('tpfill').style.width='0';
+  showParts(val.length?parts:null);renderTx();renderTHist();
+}
+function renderTHist(){
+  if(!TEN.length){$('thist').innerHTML='<p style="color:#9fb7b2">Pas encore de série. Elles sont enregistrées avec ton historique (et dans ton fichier de sauvegarde si tu l’as activé dans le Bilan).</p>';return}
+  const best=Math.max(-1,...TEN.filter(r=>r.ok).map(r=>r.lv));
+  $('thist').innerHTML=(best>=0?`<p>Plus longue tenue réussie : <b>${TLV[best]} secondes</b> (niveau ${best+1}).</p>`:'')+
+   `<table><tr><th>Date</th><th>Niveau</th><th>Syllabe</th><th>Moyenne</th><th></th></tr>${TEN.slice(-8).reverse().map(r=>`<tr><td>${frDate(r.d)}</td><td>${r.lv+1} · ${r.dur} s</td><td>${r.syl}</td><td>${r.avg??'–'}</td><td class="${r.ok?'ok':''}">${r.ok?'réussi':''}</td></tr>`).join('')}</table>`;
+}
+function mergeTen(j){
+  if(!j||!Array.isArray(j.ten))return;
+  const k=new Set(TEN.map(r=>r.d+'|'+r.lv));for(const r of j.ten)if(r&&r.d&&r.lv!=null&&!k.has(r.d+'|'+r.lv)){TEN.push(r);k.add(r.d+'|'+r.lv)}
+  TEN.sort((a,b)=>a.d<b.d?-1:1);store.set('jv2-ten',TEN);
+}
+
+// ---------- boucle d'analyse ----------
+let traf=0,tbuf=null;
+function tenRun(){if(!traf)traf=requestAnimationFrame(tenLoop)}
+function tenLoop(){
+  traf=0;if(curView!=='ten')return;
+  const now=performance.now()/1000;let m=null,db=null;
+  if(on&&an&&now*1000>=muteUntil){
+    tbuf??=new Float32Array(an.fftSize);an.getFloatTimeDomainData(tbuf);
+    const f=detect(tbuf,ctx.sampleRate);
+    if(f>0&&f<1000){let s=0;for(let i=0;i<tbuf.length;i++)s+=tbuf[i]*tbuf[i];db=10*Math.log10(s/tbuf.length+1e-12);m=f2m(f)}
+  }
+  // exemple en cours : sa courbe défile en gris
+  const g=T.ghost;let gp=null;
+  if(g){const s=now-g.t0;if(s>g.dur)T.ghost=null;else if(s>=0){const v=g.cur(s),env=Math.min(1,s/.12,(g.dur-s)/.25);gp={t:now,c:v.c,db:v.db+20*Math.log10(Math.max(.05,env)),g:1}}}
+  // une « course » = un son continu (coupures de moins de 0,25 s tolérées)
+  const r=T.run;
+  if(m!=null){
+    if(!r||now-r.last>.25){T.run={start:now,last:now,vt:0,tgt:T.ph==='sing'?T.tgt:null,fr:[],all:[]}}
+    const R2=T.run,dt=Math.min(.1,now-R2.last);R2.vt+=dt;R2.last=now;
+    if(R2.tgt==null&&R2.vt>.3)R2.tgt=Math.round(median(R2.all.map(x=>x.m)));
+    R2.all.push({t:now,m});
+    const tg=R2.tgt??Math.round(m),c=(m-tg)*100;
+    if(Math.abs(c)<600){
+      if(R2.vt>.5)R2.fr.push({t:now,c,db});
+      T.tr.push({t:now,c,db});
+      if(T.ph==='sing'&&T.cur){const k=T.cur,dtk=k.last==null?0:Math.min(.1,now-k.last);if(k.first==null)k.first=now;k.vt+=dtk;k.last=now;if(k.vt>.5)k.fr.push({t:now,c:(m-T.tgt)*100,db});$('tpfill').style.width=Math.min(100,k.vt/TLV[T.lv]*100)+'%'}
+    }
+  }else if(T.ph==='sing'&&T.cur&&T.cur.last!=null&&now-T.cur.last<.25){/* petite coupure : le chrono de tenue s'arrête */}
+  if(gp)T.tr.push(gp);
+  while(T.tr.length&&T.tr[0].t<now-8)T.tr.shift();
+  // affichage en direct (hors série : 2,5 dernières secondes)
+  const R3=T.run,live=R3&&now-R3.last<.3;
+  if(T.ph!=='sing'&&T.ph!=='rest'&&live&&R3.vt>1.5){
+    const fr=R3.fr.filter(x=>x.t>now-2.5),span=Math.min(2.5,now-Math.max(R3.start+.5,now-2.5)),p=stabParts(fr,span>0?Math.min(1,fr.length/(span*55)):1);
+    if(p){T.live=p;showParts(p)}
+  }
+  const p=T.ph==='sing'?null:(live?T.live:null);
+  $('tval').textContent=p?Math.round(p.sc):'–';$('tval').style.color=stCol(p?p.sc:null);
+  $('tsung').textContent=live?name(R3.tgt??Math.round(R3.all.at(-1).m)):'–';
+  const lc=live&&T.tr.length?T.tr.at(-1).c:null;
+  $('tjus').textContent=lc==null?'':`${lc>=0?'+':''}${Math.round(lc)} cents`;
+  $('tlvl').textContent=!on?'Démarre le micro et tiens une note.':T.ph==='sing'?'Tiens le son…':now*1000<muteUntil?'J’écoute…':p?`Tenue ${stLvl(p.sc)}`:'Tiens une note au moins 2 secondes.';
+  drawTPitch(now);drawTVol(now);
+  traf=requestAnimationFrame(tenLoop);
+}
+function drawTPitch(now){
+  const [g,W,H]=fit($('tpitch')),pl=40,pr=8,pt=8,pb=8,w=W-pl-pr,h=H-pt-pb,RG=100,Y=c=>pt+(1-(Math.max(-RG,Math.min(RG,c))+RG)/(2*RG))*h,X=t=>pl+(1-(now-t)/8)*w;
+  g.clearRect(0,0,W,H);
+  g.fillStyle='#59d98e18';g.fillRect(pl,Y(25),w,Y(-25)-Y(25));g.fillStyle='#59d98e30';g.fillRect(pl,Y(10),w,Y(-10)-Y(10));
+  g.strokeStyle='#59d98e88';g.lineWidth=1;g.beginPath();g.moveTo(pl,Y(0));g.lineTo(pl+w,Y(0));g.stroke();
+  g.fillStyle='#9fb7b2';g.font='11px Inter,sans-serif';g.textAlign='right';for(const c of [-100,-50,-25,0,25,50,100])g.fillText((c>0?'+':'')+c,pl-4,Y(c)+4);
+  for(const ghost of [1,0]){g.strokeStyle=ghost?'#9fb7b2':'#e9efe9';g.lineWidth=ghost?3:2.2;g.beginPath();let prev=null;
+    for(const p of T.tr){if(!!p.g!==!!ghost)continue;const x=X(p.t),y=Y(p.c);prev&&p.t-prev<.15?g.lineTo(x,y):g.moveTo(x,y);prev=p.t}g.stroke()}
+  if(!T.tr.length){g.fillStyle='#9fb7b2';g.textAlign='center';g.font='15px Inter,sans-serif';g.fillText(on?'Tiens une note…':'Démarre le micro, ou écoute un exemple',pl+w/2,pt+h/2-14)}
+}
+function drawTVol(now){
+  const [g,W,H]=fit($('tvol')),pl=40,pr=8,pt=8,pb=8,w=W-pl-pr,h=H-pt-pb,X=t=>pl+(1-(now-t)/8)*w;
+  g.clearRect(0,0,W,H);
+  const tops=[Math.max(-200,...T.tr.filter(p=>!p.g).map(p=>p.db)),Math.max(-200,...T.tr.filter(p=>p.g).map(p=>p.db))];let top=0;const Y=d=>pt+Math.min(1,Math.max(0,(top-d)/30))*h;
+  g.fillStyle='#9fb7b2';g.font='11px Inter,sans-serif';g.textAlign='right';g.fillText('0 dB',pl-4,pt+10);g.fillText('−30',pl-4,pt+h);
+  for(const ghost of [1,0]){top=tops[ghost];g.strokeStyle=ghost?'#9fb7b2':'#f2c14e';g.lineWidth=ghost?3:2;g.beginPath();let prev=null;
+    for(const p of T.tr){if(!!p.g!==!!ghost)continue;const x=X(p.t),y=Y(p.db);prev&&p.t-prev<.15?g.lineTo(x,y):g.moveTo(x,y);prev=p.t}g.stroke()}
+}
+function renderTenue(){renderTx();renderTHist();tmicTxt();drawTPitch(performance.now()/1000);drawTVol(performance.now()/1000);tenRun()}
+
+showView({resonance:'res',tenue:'ten',bilan:'bil',libre:'lib',enregistrement:'rec'}[location.hash.slice(1)]||'par');
 
 // analyse de fichier
 $('file').onchange=async e=>{
